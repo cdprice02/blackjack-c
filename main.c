@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include "cards.h"
 
 int started = 0;
@@ -17,6 +18,8 @@ void stop(void)
 int main(void)
 {
     initCards();
+    printCards();
+    shuffleCards(100000);
     printCards();
 /*
     start();
