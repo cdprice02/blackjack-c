@@ -16,19 +16,20 @@ void stop(void)
 
 int main(void)
 {
-    
-
+    initCards();
+    printCards();
+/*
     start();
 
     while(started)
     {
 
 
-        /*if(end condition)
+        if(end condition)
         {
             stop();
-        }*/
-    }
+        }
+}*/
 
     return 0;
 }
