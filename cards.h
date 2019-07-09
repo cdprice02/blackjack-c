@@ -1,32 +1,32 @@
 #include <stdlib.h>
 #include <time.h>
 
-int cardNums[52] = {0};
-char cardSuits[52] = {'a'};
+int deckNums[52] = {0};
+char deckSuits[52] = {'a'};
 
 void swapCards(int index1, int index2);
 
 void cutCards(int topOfBotCutIndex)
 {
     topOfBotCutIndex %= 52;
-    int tempCardNums[52] = {0};
-    char tempCardSuits[52] = {'a'};
+    int tempDeckNums[52] = {0};
+    char tempDeckSuits[52] = {'a'};
 
     int counter = 0;
     for(int i = topOfBotCutIndex; i < 52; i++, counter++)
     {
-        tempCardNums[i] = cardNums[counter];
-        tempCardSuits[i] = cardSuits[counter];
+        tempDeckNums[i] = deckNums[counter];
+        tempDeckSuits[i] = deckSuits[counter];
     }
     for(int i = 0; i < topOfBotCutIndex; i++, counter++)
     {
-        tempCardNums[i] = cardNums[counter];
-        tempCardSuits[i] = cardSuits[counter];
+        tempDeckNums[i] = deckNums[counter];
+        tempDeckSuits[i] = deckSuits[counter];
     }
     for(int i = 0; i < 52; i++)
     {
-        cardNums[i] = tempCardNums[i];
-        cardSuits[i] = tempCardSuits[i];
+        deckNums[i] = tempDeckNums[i];
+        deckSuits[i] = tempDeckSuits[i];
     }
 }
 
@@ -43,21 +43,21 @@ void initCards(void)
         }
         if(suitCounter == 0)
         {
-            cardSuits[i] = 'H';
+            deckSuits[i] = 'H';
         }
         else if(suitCounter == 1)
         {
-            cardSuits[i] = 'D';
+            deckSuits[i] = 'D';
         }
         else if(suitCounter == 2)
         {
-            cardSuits[i] = 'C';
+            deckSuits[i] = 'C';
         }
         else
         {
-            cardSuits[i] = 'S';
+            deckSuits[i] = 'S';
         }
-        cardNums[i] = numCounter;
+        deckNums[i] = numCounter;
         numCounter++;
     }
 }
@@ -65,36 +65,49 @@ void initCards(void)
 void printCardName(int i)
 {
     char tempChar;
-    if(cardNums[i] == 1 || cardNums[i] >= 11)
+    if(deckNums[i] == 1 || deckNums[i] >= 11)
     {
-        if(cardNums[i] == 1)
+        if(deckNums[i] == 1)
         {
             tempChar = 'A';
         }
-        printf("%3c%c", tempChar, cardSuits[i]);
+        printf("%3c%c", tempChar, deckSuits[i]);
     }
 }
 
-void printCards(void)
+void printDeck(void)
 {
     for(int i = 1; i <= 52; i++)
     {
         if(i == 52)
         {
             printCardName(i - 1);
-            printf("\n", cardNums[i - 1], cardSuits[i - 1]);
+            printf("\n", deckNums[i - 1], deckSuits[i - 1]);
         }
         else if(i % 8 == 0)
         {
             printCardName(i - 1);
-            printf(",\n", cardNums[i - 1], cardSuits[i - 1]);
+            printf(",\n", deckNums[i - 1], deckSuits[i - 1]);
         }
         else
         {
             printCardName(i - 1);
-            printf(", ", cardNums[i - 1], cardSuits[i - 1]);
+            printf(", ", deckNums[i - 1], deckSuits[i - 1]);
         }
     }
+}
+
+void printTable(void)
+{
+    printf("||||||||||||||||||||||||||||||||||||||||||||||||||||\n");
+    printf("||\tDealer:\t");
+    for(int i = 0; i < 2; i++) //////////// make function draw cards to function with hand sizes ///////////
+    {
+        printCard();
+        printf("\t");
+    }
+    printf("||\n");
+    printf("||");
 }
 
 void shuffleCards(int numShuffles)
@@ -116,11 +129,11 @@ void swapCards(int index1, int index2)
     }
     index1 %= 52;
     index2 %= 52;
-    int tempNum = cardNums[index1];
-    char tempSuit = cardSuits[index1];
-    cardNums[index1] = cardNums[index2];
-    cardSuits[index1] = cardSuits[index2];
-    cardNums[index2] = tempNum;
-    cardSuits[index2] = tempSuit;
+    int tempNum = deckNums[index1];
+    char tempSuit = deckSuits[index1];
+    deckNums[index1] = deckNums[index2];
+    deckSuits[index1] = deckSuits[index2];
+    deckNums[index2] = tempNum;
+    deckSuits[index2] = tempSuit;
 }
 
