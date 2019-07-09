@@ -17,10 +17,30 @@ void stop(void)
 
 int main(void)
 {
-    initCards();
-    printCards();
-    shuffleCards(100000);
-    printCards();
+    char startChar, play;
+    int result;
+
+    printf("Press Enter to Start...");
+    result = scanf("%c", &startChar);
+
+    if(result)
+    {
+        ///////////////////////////// start(); ///////////////////////
+
+        initCards();
+        printf("Full Deck: \n");
+        printDeck();
+        shuffleCards(10000);
+        printf("\nFull Deck After Shuffle: \n");
+        printDeck();
+        printf("\n");
+        printTable();
+    }
+    else
+    {
+        stop();
+    }
+    
 /*
     start();
 
