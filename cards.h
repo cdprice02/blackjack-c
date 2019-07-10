@@ -2,8 +2,8 @@
 #include <time.h>
 
 int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0;
-int deckNums[52] = {0}, pNums[10], dNums[10], pSums[2] = {0}, dSums[2] = {0};
-char deckSuits[52] = {'a'}, pSuits[10], dSuits[10];
+int deckNums[52] = {0}, pNums[8], dNums[8], pSums[2] = {0}, dSums[2] = {0};
+char deckSuits[52] = {'a'}, pSuits[8], dSuits[8];
 
 void shiftDeck(int numOver);
 void swapCards(int index1, int index2);
@@ -239,11 +239,11 @@ void printCardName(int i, int packNums[], char packSuits[])
             printf("Not a valid card number");
         }
         
-        printf("%3c%c", tempChar, packSuits[i]);
+        printf("%5c%2c", tempChar, packSuits[i]);
     }
     else
     {
-        printf("%3d%c", packNums[i], packSuits[i]);
+        printf("%5d%2c", packNums[i], packSuits[i]);
     }   
 }
 
@@ -298,33 +298,60 @@ void printDeck(void)
 
 void printHand(int entity)
 {
+    int endLine = 0;
     if(entity == 0)
     {
-        for(int i = 0; i < pHandSize; i++)
+        printf("||\tPlayer:\t");
+        for(int i = 0; i < 8; i++)
         {
-            printCardName(i, pNums, pSuits);
-            printf("\t");
+            if(!endLine)
+            {
+                printCardName(i, pNums, pSuits);
+                if(pNums[i + 1] == 0) 
+                {
+                    endLine = 1;
+                }
+            }
+            else
+            {
+                printf("\t");
+            }
         }
+        printf("\t");
+        printCardSum(0);
+        printf(" ||\n");
     }
     else
     {
-        for(int i = 0; i < pHandSize; i++)
+        printf("||\tDealer:\t");
+        for(int i = 0; i < 8; i++)
         {
-            printCardName(i, pNums, pSuits);
-            printf("\t");
+            if(!endLine)
+            {
+                printCardName(i, dNums, dSuits);
+                if(dNums[i + 1] == 0) 
+                {
+                    endLine = 1;
+                }
+            }
+            else
+            {
+                printf("\t");
+            }
         }
+        printf("\t");
+        printCardSum(1);
+        printf(" ||\n");
     }
 }
 
 void printTable(void)
 {
-    printf("||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n||\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||\tDealer:\t");
+    printf("||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n||\t\t\t\t\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t\t\t\t\t||\n");
     printHand(1);
-    printCardSum(1);
-    printf("\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||\tPlayer:\t");
+    printf("||\t\t\t\t\t\t\t\t\t\t\t\t||\n");
     printHand(0);
-    printCardSum(0);
-    printf("\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n");
+    printf("||\t\t\t\t\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t\t\t\t\t||\n||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n");
 }
 
 void riffleShuffleCards(void)
