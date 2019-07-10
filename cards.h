@@ -1,11 +1,118 @@
 #include <stdlib.h>
 #include <time.h>
 
-int pHandSize = 0, dHandSize = 0;
-int deckNums[52] = {0}, pNums[10], dNums[10];
+int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0;
+int deckNums[52] = {0}, pNums[10], dNums[10], pSums[2] = {0}, dSums[2] = {0};
 char deckSuits[52] = {'a'}, pSuits[10], dSuits[10];
 
+void shiftDeck(int numOver);
 void swapCards(int index1, int index2);
+
+int cardSum(int entity)
+{
+    int sum = 0;
+    if(entity == 0)
+    {
+        for(int i = 0; i < pHandSize; i++)
+        {
+            if(pNums[i] >= 10)
+            {
+                sum += 10;
+            }
+            else
+            {
+                sum += pNums[i];
+            }
+        }
+    }
+    else
+    {
+        for(int i = 0; i < dHandSize; i++)
+        {
+            if(dNums[i] >= 10)
+            {
+                sum += 10;
+            }
+            else
+            {
+                sum += dNums[i];
+            }
+        }
+    }
+    return sum;
+}
+
+int cardSumAce(int entity)
+{
+    int sum = 0;
+    if(entity == 0)
+    {
+        for(int i = 0; i < pHandSize; i++)
+        {
+            if(pNums[i] == 1)
+            {
+                sum += 11;    
+            }
+            else if(pNums[i] >= 10)
+            {
+                sum += 10;
+            }
+            else
+            {
+                sum += pNums[i];
+            }
+        }
+    }
+    else
+    {
+        for(int i = 0; i < dHandSize; i++)
+        {
+            if(dNums[i] == 1)
+            {
+                sum += 11;
+            }
+            else if(dNums[i] >= 10)
+            {
+                sum += 10;
+            }
+            else
+            {
+                sum += dNums[i];
+            }
+        }
+    }
+    if(sum > 21)
+    {
+        sum = 0;
+    }
+    return sum;
+}
+
+int containsAce(int entity)
+{
+    int contains = 0;
+    if(entity == 0)
+    {
+        for(int i = 0; i < pHandSize; i++)
+        {
+            if(pNums[i] == 1)
+            {
+                contains = 1;
+            }
+        }
+    }
+    else
+    {
+        for(int i = 0; i < dHandSize; i++)
+        {
+            if(dNums[i] == 1)
+            {
+                contains = 1;
+            }
+        }
+    }
+    return contains;
+}
 
 void cutCards(int topOfBotCutIndex)
 {
@@ -33,11 +140,35 @@ void cutCards(int topOfBotCutIndex)
 
 void deal(int entity)
 {
-    
+    if(entity == 0)
+    {
+        pNums[pHandSize] = deckNums[0];
+        deckNums[0] = 0;
+        pSuits[pHandSize] = deckSuits[0];
+        deckSuits[0] = 'A';
+        pHandSize++;
+    }
+    else
+    {
+        dNums[dHandSize] = deckNums[0];
+        deckNums[0] = 0;
+        dSuits[dHandSize] = deckSuits[0];
+        deckSuits[0] = 'A';
+        dHandSize++;
+    }
+    shiftDeck(1);
 }
 
 void hit(int entity)
 {
+    if(entity = 0)
+    {
+        deal(0);
+    }
+    else
+    {
+        deal(1);
+    }
     
 }
 
@@ -71,26 +202,34 @@ void initCards(void)
         deckNums[i] = numCounter;
         numCounter++;
     }
+    //reset player and dealer hands
+    for(int i = 0; i < 10; i++)
+    {
+        pNums[i] = 0;
+        dNums[i] = 0;
+        pSuits[i] = 'A';
+        dSuits[i] = 'A';
+    }
 }
 
-void printCardName(int i)
+void printCardName(int i, int packNums[], char packSuits[])
 {
     char tempChar;
-    if(deckNums[i] == 1 || deckNums[i] >= 11)
+    if(packNums[i] == 1 || packNums[i] >= 11)
     {
-        if(deckNums[i] == 1)
+        if(packNums[i] == 1)
         {
             tempChar = 'A';
         }
-        else if(deckNums[i] == 11)
+        else if(packNums[i] == 11)
         {
             tempChar = 'J';
         }
-        else if(deckNums[i] == 12)
+        else if(packNums[i] == 12)
         {
             tempChar = 'Q';
         }
-        else if(deckNums[i] == 13)
+        else if(packNums[i] == 13)
         {
             tempChar = 'K';
         }
@@ -100,11 +239,37 @@ void printCardName(int i)
             printf("Not a valid card number");
         }
         
-        printf("%3c%c", tempChar, deckSuits[i]);
+        printf("%3c%c", tempChar, packSuits[i]);
     }
     else
     {
-        printf("%3d%c", deckNums[i], deckSuits[i]);
+        printf("%3d%c", packNums[i], packSuits[i]);
+    }   
+}
+
+void printCardSum(int entity)
+{
+    if(entity == 0)
+    {
+        if(containsAce(0))
+        {
+            printf("Sum: %3d or %3d", cardSum(0), cardSumAce(0));
+        }
+        else
+        {
+            printf("Sum: %10d", cardSum(0));
+        }
+    }
+    else
+    {
+        if(containsAce(1))
+        {
+            printf("Sum: %3d or %3d", cardSum(1), cardSumAce(1));
+        }
+        else
+        {
+            printf("Sum: %10d", cardSum(1));
+        }
     }
     
 }
@@ -115,45 +280,51 @@ void printDeck(void)
     {
         if(i == 52)
         {
-            printCardName(i - 1);
+            printCardName(i - 1, deckNums, deckSuits);
             printf("\n");
         }
         else if(i % 8 == 0)
         {
-            printCardName(i - 1);
+            printCardName(i - 1, deckNums, deckSuits);
             printf(",\n");
         }
         else
         {
-            printCardName(i - 1);
+            printCardName(i - 1, deckNums, deckSuits);
             printf(", ");
+        }
+    }
+}
+
+void printHand(int entity)
+{
+    if(entity == 0)
+    {
+        for(int i = 0; i < pHandSize; i++)
+        {
+            printCardName(i, pNums, pSuits);
+            printf("\t");
+        }
+    }
+    else
+    {
+        for(int i = 0; i < pHandSize; i++)
+        {
+            printCardName(i, pNums, pSuits);
+            printf("\t");
         }
     }
 }
 
 void printTable(void)
 {
-    printf("||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n");
-    printf("||\t\t\t\t\t\t\t\t||\n");
-    printf("||\t\t\t\t\t\t\t\t||\n");
-    printf("||\tDealer:\t");
-    for(int i = 0; i < 2; i++) //////////// make function draw cards to function with hand sizes ///////////
-    {
-        printCardName(4);
-        printf("\t");
-    }
-    printf("Sum: %3d\t\t\t||\n", 21); ///////////////// use getCardSum()
-    printf("||\t\t\t\t\t\t\t\t||\n");
-    printf("||\tPlayer:\t");
-    for(int i = 0; i < 2; i++) //////////// make function draw cards to function with hand sizes ///////////
-    {
-        printCardName(4);
-        printf("\t");
-    }
-    printf("Sum: %3d\t\t\t||\n", 21); ///////////////// use getCardSum()
-    printf("||\t\t\t\t\t\t\t\t||\n");
-    printf("||\t\t\t\t\t\t\t\t||\n");
-    printf("||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n");
+    printf("||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n||\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||\tDealer:\t");
+    printHand(1);
+    printCardSum(1);
+    printf("\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||\tPlayer:\t");
+    printHand(0);
+    printCardSum(0);
+    printf("\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t||\n||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n");
 }
 
 void riffleShuffleCards(void)
@@ -189,7 +360,15 @@ void shuffleCards(int numShuffles)
 
 void stand(int entity)
 {
-
+    if(entity == 0)
+    {
+        pStanding = 1;
+    }
+    else
+    {
+        dStanding = 1;
+    }
+    
 }
 
 void swapCards(int index1, int index2)
