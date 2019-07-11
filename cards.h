@@ -1,11 +1,14 @@
 #include <stdlib.h>
 #include <time.h>
 
-int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0;
+int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0, pBusted = 0, dBusted = 0, pBlackJack = 0, dBlackJack = 0;
 int deckNums[52] = {0}, pNums[8], dNums[8], pSums[2] = {0}, dSums[2] = {0};
 char deckSuits[52] = {'a'}, pSuits[8], dSuits[8];
 
+int containsAce(int entity);
+void hit(int entity);
 void shiftDeck(int numOver);
+void stand(int entity);
 void swapCards(int index1, int index2);
 
 int cardSum(int entity)
@@ -81,11 +84,110 @@ int cardSumAce(int entity)
             }
         }
     }
-    if(sum > 21)
-    {
-        sum = 0;
-    }
     return sum;
+}
+
+void checkBlackJack(int entity)
+{
+    int sums[2] = {0};
+    if(entity == 0)
+    {
+        if(containsAce(0))
+        {
+            sums[1] = cardSumAce(0);
+        }
+        sums[0] = cardSum(0);
+        if(sums[0] == 21)
+        {
+            pBlackJack = 2;
+        }
+        else if(sums[1] == 21)
+        {
+            pBlackJack = 1;
+        }
+    }
+    else
+    {
+        if(containsAce(1))
+        {
+            sums[1] = cardSumAce(1);
+        }
+        sums[0] = cardSum(1);
+        if(sums[0] == 21)
+        {
+            dBlackJack = 2;
+        }
+        else if(sums[1] == 21)
+        {
+            dBlackJack = 1;
+        }
+    }
+}
+
+void checkBust(int entity)
+{
+    int sums[2] = {0};
+    if(entity == 0)
+    {
+        if(containsAce(0))
+        {
+            sums[1] = cardSumAce(0);
+        }
+        sums[0] = cardSum(0);
+        if(sums[0] > 21)
+        {
+            pBusted = 2;
+        }
+        else if(sums[1] != 0 && sums[1] > 21)
+        {
+            pBusted = 1;
+        }
+    }
+    else
+    {
+        if(containsAce(1))
+        {
+            sums[1] = cardSumAce(1);
+        }
+        sums[0] = cardSum(1);
+        if(sums[0] > 21)
+        {
+            dBusted = 2;
+        }
+        else if(sums[1] != 0 && sums[1] > 21)
+        {
+            dBusted = 1;
+        }
+    }
+}
+
+// updates bust and blackjack checks
+void checkCards(void)
+{
+    checkBust(0);
+    checkBust(1);
+    checkBlackJack(0);
+    checkBlackJack(1);
+    if(pBusted == 2)
+    {
+        printf("player busted\n");
+        stand(0);
+    }
+    else if(pBlackJack == 1 || pBlackJack == 2)
+    {
+        printf("player blackjack\n");
+        stand(0);
+    }
+    if(dBusted == 2)
+    {
+        printf("dealer busted\n");
+        stand(1);
+    }
+    else if(dBlackJack == 1 || dBlackJack == 2)
+    {
+        printf("dealer blackjack\n");
+        stand(1);
+    }
 }
 
 int containsAce(int entity)
@@ -161,7 +263,7 @@ void deal(int entity)
 
 void hit(int entity)
 {
-    if(entity = 0)
+    if(entity == 0)
     {
         deal(0);
     }
@@ -253,22 +355,58 @@ void printCardSum(int entity)
     {
         if(containsAce(0))
         {
-            printf("Sum: %3d or %3d", cardSum(0), cardSumAce(0));
+            if(cardSum(0) > 21)
+            {
+                printf("Sum:     BUSTED");
+            }
+            else if(cardSumAce(0) > 21)
+            {
+                printf("Sum: %10d", cardSum(0));
+            }
+            else
+            {
+                printf("Sum: %3d or %3d", cardSum(0), cardSumAce(0));   
+            }
         }
         else
         {
-            printf("Sum: %10d", cardSum(0));
+            if(cardSum(0) > 21)
+            {
+                printf("Sum:     BUSTED");
+            }
+            else
+            {
+                printf("Sum: %10d", cardSum(0));   
+            }
         }
     }
     else
     {
         if(containsAce(1))
         {
-            printf("Sum: %3d or %3d", cardSum(1), cardSumAce(1));
+            if(cardSum(1) > 21)
+            {
+                printf("Sum:     BUSTED");
+            }
+            else if(cardSumAce(1) > 21)
+            {
+                printf("Sum: %10d", cardSum(1));
+            }
+            else
+            {
+                printf("Sum: %3d or %3d", cardSum(1), cardSumAce(1));   
+            }
         }
         else
         {
-            printf("Sum: %10d", cardSum(1));
+            if(cardSum(1) > 21)
+            {
+                printf("Sum:     BUSTED");
+            }
+            else
+            {
+                printf("Sum: %10d", cardSum(1));   
+            }
         }
     }
     
