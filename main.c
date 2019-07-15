@@ -175,10 +175,15 @@ int main(void)
 
     while(started)
     {
-        while(!pStanding || !dStanding)
+        while(!pStanding)
         {
             printTable();
             playerTurn();
+            checkCards();
+        }
+        while(!pBusted && !dStanding)
+        {
+            printTable();
             dealerTurn();
             checkCards();
         }
