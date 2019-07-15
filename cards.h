@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <time.h>
 
-int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0, pBusted = 0, dBusted = 0, pBlackJack = 0, dBlackJack = 0;
+int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0, pBusted = 0, dBusted = 0, pBlackJack = 0, dBlackJack = 0, dCardsHidden = 1;
 int deckNums[52] = {0}, pNums[8], dNums[8], pSums[2] = {0}, dSums[2] = {0};
 char deckSuits[52] = {'a'}, pSuits[8], dSuits[8];
 
@@ -314,39 +314,46 @@ void initCards(void)
     }
 }
 
-void printCardName(int i, int packNums[], char packSuits[])
+void printCardName(int i, int packNums[], char packSuits[], int hidden)
 {
-    char tempChar;
-    if(packNums[i] == 1 || packNums[i] >= 11)
+    if(hidden)
     {
-        if(packNums[i] == 1)
-        {
-            tempChar = 'A';
-        }
-        else if(packNums[i] == 11)
-        {
-            tempChar = 'J';
-        }
-        else if(packNums[i] == 12)
-        {
-            tempChar = 'Q';
-        }
-        else if(packNums[i] == 13)
-        {
-            tempChar = 'K';
-        }
-        else
-        {
-            tempChar = 'E';
-            printf("Not a valid card number");
-        }
-        
-        printf("%5c%2c", tempChar, packSuits[i]);
+        printf("  ???  ");
     }
     else
     {
-        printf("%5d%2c", packNums[i], packSuits[i]);
-    }   
+        char tempChar;
+        if(packNums[i] == 1 || packNums[i] >= 11)
+        {
+            if(packNums[i] == 1)
+            {
+                tempChar = 'A';
+            }
+            else if(packNums[i] == 11)
+            {
+                tempChar = 'J';
+            }
+            else if(packNums[i] == 12)
+            {
+                tempChar = 'Q';
+            }
+            else if(packNums[i] == 13)
+            {
+                tempChar = 'K';
+            }
+            else
+            {
+                tempChar = 'E';
+                printf("Not a valid card number");
+            }
+
+            printf("%5c%2c", tempChar, packSuits[i]);
+        }
+        else
+        {
+            printf("%5d%2c", packNums[i], packSuits[i]);
+        }      
+    }
 }
 
 void printCardSum(int entity)
@@ -418,17 +425,17 @@ void printDeck(void)
     {
         if(i == 52)
         {
-            printCardName(i - 1, deckNums, deckSuits);
+            printCardName(i - 1, deckNums, deckSuits, 0);
             printf("\n");
         }
         else if(i % 8 == 0)
         {
-            printCardName(i - 1, deckNums, deckSuits);
+            printCardName(i - 1, deckNums, deckSuits, 0);
             printf(",\n");
         }
         else
         {
-            printCardName(i - 1, deckNums, deckSuits);
+            printCardName(i - 1, deckNums, deckSuits, 0);
             printf(", ");
         }
     }
@@ -444,7 +451,7 @@ void printHand(int entity)
         {
             if(!endLine)
             {
-                printCardName(i, pNums, pSuits);
+                printCardName(i, pNums, pSuits, 0);
                 if(pNums[i + 1] == 0) 
                 {
                     endLine = 1;
@@ -466,7 +473,14 @@ void printHand(int entity)
         {
             if(!endLine)
             {
-                printCardName(i, dNums, dSuits);
+                if(i != 0 && dCardsHidden)
+                {
+                    printCardName(i, dNums, dSuits, 1);
+                }
+                else
+                {
+                    printCardName(i, dNums, dSuits, 0);   
+                }
                 if(dNums[i + 1] == 0) 
                 {
                     endLine = 1;

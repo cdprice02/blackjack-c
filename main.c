@@ -181,6 +181,7 @@ int main(void)
             playerTurn();
             checkCards();
         }
+        dCardsHidden = 0;
         while(!pBusted && !dStanding)
         {
             printTable();
