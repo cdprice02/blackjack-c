@@ -318,7 +318,7 @@ void printCardName(int i, int packNums[], char packSuits[], int hidden)
 {
     if(hidden)
     {
-        printf("  ???  ");
+        printf("    ???");
     }
     else
     {
@@ -356,7 +356,7 @@ void printCardName(int i, int packNums[], char packSuits[], int hidden)
     }
 }
 
-void printCardSum(int entity)
+void printCardSum(int entity, int hidden)
 {
     if(entity == 0)
     {
@@ -389,30 +389,37 @@ void printCardSum(int entity)
     }
     else
     {
-        if(containsAce(1))
+        if(hidden)
         {
-            if(cardSum(1) > 21)
-            {
-                printf("Sum:     BUSTED");
-            }
-            else if(cardSumAce(1) > 21)
-            {
-                printf("Sum: %10d", cardSum(1));
-            }
-            else
-            {
-                printf("Sum: %3d or %3d", cardSum(1), cardSumAce(1));   
-            }
+            printf("Sum: ??????????");
         }
         else
         {
-            if(cardSum(1) > 21)
+            if(containsAce(1))
             {
-                printf("Sum:     BUSTED");
+                if(cardSum(1) > 21)
+                {
+                    printf("Sum:     BUSTED");
+                }
+                else if(cardSumAce(1) > 21)
+                {
+                    printf("Sum: %10d", cardSum(1));
+                }
+                else
+                {
+                    printf("Sum: %3d or %3d", cardSum(1), cardSumAce(1));   
+                }
             }
             else
             {
-                printf("Sum: %10d", cardSum(1));   
+                if(cardSum(1) > 21)
+                {
+                    printf("Sum:     BUSTED");
+                }
+                else
+                {
+                    printf("Sum: %10d", cardSum(1));   
+                }
             }
         }
     }
@@ -463,7 +470,7 @@ void printHand(int entity)
             }
         }
         printf("\t");
-        printCardSum(0);
+        printCardSum(0, 0);
         printf(" ||\n");
     }
     else
@@ -492,7 +499,14 @@ void printHand(int entity)
             }
         }
         printf("\t");
-        printCardSum(1);
+        if(dCardsHidden)
+        {
+            printCardSum(1, 1);
+        }
+        else
+        {
+            printCardSum(1, 0);
+        }
         printf(" ||\n");
     }
 }

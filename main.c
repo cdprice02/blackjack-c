@@ -185,6 +185,8 @@ int main(void)
         while(!pBusted && !dStanding)
         {
             printTable();
+            printf("Press Enter to See the Dealer's Next Move...");
+            scanf("%c", &startChar);
             dealerTurn();
             checkCards();
         }
