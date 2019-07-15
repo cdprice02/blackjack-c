@@ -297,9 +297,13 @@ void initCards(void)
         {
             deckSuits[i] = 'C';
         }
-        else
+        else if(suitCounter == 3)
         {
             deckSuits[i] = 'S';
+        }
+        else
+        {
+            deckSuits[i] = 'A';
         }
         deckNums[i] = numCounter;
         numCounter++;
@@ -346,13 +350,33 @@ void printCardName(int i, int packNums[], char packSuits[], int hidden)
                 tempChar = 'E';
                 printf("Not a valid card number");
             }
-
-            printf("%5c%2c", tempChar, packSuits[i]);
+            
+            printf("%5c", tempChar);
         }
         else
         {
-            printf("%5d%2c", packNums[i], packSuits[i]);
-        }      
+            printf("%5d", packNums[i]);
+        }
+        if(packSuits[i] == 'H')
+        {
+            printf(" ♥");
+        }
+        else if(packSuits[i] == 'D')
+        {
+            printf(" ♦");
+        }
+        else if(packSuits[i] == 'S')
+        {
+            printf(" ♠");
+        }
+        else if(packSuits[i] == 'C')
+        {
+            printf(" ♣");
+        }
+        else
+        {
+            printf(" E");
+        }
     }
 }
 
@@ -365,6 +389,10 @@ void printCardSum(int entity, int hidden)
             if(cardSum(0) > 21)
             {
                 printf("Sum:     BUSTED");
+            }
+            else if(cardSum(0) == 21 || cardSumAce(0) == 21)
+            {
+                printf("Sum:  BLACKJACK");
             }
             else if(cardSumAce(0) > 21)
             {
@@ -380,6 +408,10 @@ void printCardSum(int entity, int hidden)
             if(cardSum(0) > 21)
             {
                 printf("Sum:     BUSTED");
+            }
+            else if(cardSum(0) == 21)
+            {
+                printf("Sum:  BLACKJACK");
             }
             else
             {
@@ -401,6 +433,10 @@ void printCardSum(int entity, int hidden)
                 {
                     printf("Sum:     BUSTED");
                 }
+                else if(cardSum(1) == 21 || cardSumAce(1) == 21)
+                {
+                    printf("Sum:  BLACKJACK");
+                }
                 else if(cardSumAce(1) > 21)
                 {
                     printf("Sum: %10d", cardSum(1));
@@ -415,6 +451,10 @@ void printCardSum(int entity, int hidden)
                 if(cardSum(1) > 21)
                 {
                     printf("Sum:     BUSTED");
+                }
+                else if(cardSum(1) == 21)
+                {
+                    printf("Sum:  BLACKJACK");
                 }
                 else
                 {
