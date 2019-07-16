@@ -1,7 +1,12 @@
+#ifndef _CARDSH
+#define _CARDSH
+
 #include <stdlib.h>
 #include <time.h>
+#include "artist.h"
 
 int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0, pBusted = 0, dBusted = 0, pBlackJack = 0, dBlackJack = 0, dCardsHidden = 1;
+int pBustedPrinted = 0, dBustedPrinted = 0, pBlackJackPrinted = 0, dBlackJackPrinted = 0;
 int deckNums[52] = {0}, pNums[8], dNums[8], pSums[2] = {0}, dSums[2] = {0};
 char deckSuits[52] = {'a'}, pSuits[8], dSuits[8];
 
@@ -168,24 +173,28 @@ void checkCards(void)
     checkBust(1);
     checkBlackJack(0);
     checkBlackJack(1);
-    if(pBusted == 2)
+    if(!pBustedPrinted && pBusted == 2)
     {
-        printf("player busted\n");
+        printBusted(0);
+        pBustedPrinted = 1;
         stand(0);
     }
-    else if(pBlackJack == 1 || pBlackJack == 2)
+    else if(!pBlackJackPrinted && (pBlackJack == 1 || pBlackJack == 2))
     {
-        printf("player blackjack\n");
+        printBlackJack(0);
+        pBlackJackPrinted = 1;
         stand(0);
     }
-    if(dBusted == 2)
+    if(!dBustedPrinted && dBusted == 2)
     {
-        printf("dealer busted\n");
+        printBusted(1);
+        dBustedPrinted = 1;
         stand(1);
     }
-    else if(dBlackJack == 1 || dBlackJack == 2)
+    else if(!dBlackJackPrinted && (dBlackJack == 1 || dBlackJack == 2))
     {
-        printf("dealer blackjack\n");
+        printBlackJack(1);
+        dBlackJackPrinted = 1;
         stand(1);
     }
 }
@@ -325,6 +334,10 @@ void initCards(void)
     dHandSize = 0;
     pHandSize = 0;
     dCardsHidden = 1;
+    pBustedPrinted = 0;
+    pBlackJackPrinted = 0;
+    dBustedPrinted = 0;
+    dBlackJackPrinted = 0;
 }
 
 void printCardName(int i, int packNums[], char packSuits[], int hidden)
@@ -335,57 +348,7 @@ void printCardName(int i, int packNums[], char packSuits[], int hidden)
     }
     else
     {
-        char tempChar;
-        if(packNums[i] == 1 || packNums[i] >= 11)
-        {
-            if(packNums[i] == 1)
-            {
-                tempChar = 'A';
-            }
-            else if(packNums[i] == 11)
-            {
-                tempChar = 'J';
-            }
-            else if(packNums[i] == 12)
-            {
-                tempChar = 'Q';
-            }
-            else if(packNums[i] == 13)
-            {
-                tempChar = 'K';
-            }
-            else
-            {
-                tempChar = 'E';
-                printf("Not a valid card number");
-            }
-            
-            printf("%5c", tempChar);
-        }
-        else
-        {
-            printf("%5d", packNums[i]);
-        }
-        if(packSuits[i] == 'H')
-        {
-            printf(" ♥");
-        }
-        else if(packSuits[i] == 'D')
-        {
-            printf(" ♦");
-        }
-        else if(packSuits[i] == 'S')
-        {
-            printf(" ♠");
-        }
-        else if(packSuits[i] == 'C')
-        {
-            printf(" ♣");
-        }
-        else
-        {
-            printf(" E");
-        }
+        printCard(packNums[i], packSuits[i]);
     }
 }
 
@@ -562,11 +525,16 @@ void printHand(int entity)
 
 void printTable(void)
 {
-    printf("||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n||\t\t\t\t\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t\t\t\t\t||\n");
+    printBoxBar();
+    printBoxCenter();
+    printBoxCenter();
     printHand(1);
-    printf("||\t\t\t\t\t\t\t\t\t\t\t\t||\n");
+    printBoxCenter();
     printHand(0);
-    printf("||\t\t\t\t\t\t\t\t\t\t\t\t||\n||\t\t\t\t\t\t\t\t\t\t\t\t||\n||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||\n");
+    printBoxCenter();
+    printBoxCenter();
+    printBoxBar();
+    printf("\n");
 }
 
 void riffleShuffleCards(void)
@@ -631,3 +599,6 @@ void swapCards(int index1, int index2)
     deckSuits[index2] = tempSuit;
 }
 
+
+
+#endif

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include "stats.h"
 #include "cards.h"
 
 int started = 0, result = 0;
@@ -24,30 +25,30 @@ void dealerTurn(void)
         // determines dealer play
         if(cardSums[1] != 0 && cardSums[1] < 17)
         {
-            printf("dealer hits\n");
             hit(1);
+            printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
         }
         else if(cardSums[1] != 0 && cardSums[1] >= 17 && cardSums[1] <= 21)
         {
-            printf("dealer stands\n");
             stand(1);
+            printStand(1, cardSums[1]);
         }
         else if(cardSums[0] < 17)
         {
-            printf("dealer hits\n");
             hit(1);
+            printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
         }
         else
         {
-            printf("dealer stands\n");
             stand(1);
+            printStand(1, cardSums[0]);
         }
     }
 }
 
 int getWinner(void)
 {
-    int winner = -1, pSum = 0, dSum = 0, pBust = 0, dBust = 0;
+    int winner = -1, pSum = 0, dSum = 0;
     // gets player sums
     int pSums[2] = {0};
     if(containsAce(1))
@@ -59,7 +60,7 @@ int getWinner(void)
     {
         pSums[0] = cardSum(0);
     }
-    if(pBusted == 0 && pSums[1] != 0)
+    if(!pBusted && pSums[1] != 0)
     {
         pSum = pSums[1];
     }
@@ -125,29 +126,46 @@ void playerTurn(void)
 {
     if(!pStanding)
     {
+        // gets best sum
+        int sums[2] = {0};
+        int sum;
+        if(containsAce(0))
+        {
+            sums[1] = cardSumAce(0);
+        }
+        sums[0] = cardSum(0);
+        if(sums[0] < sums[1] && sums[1] <= 21)
+        {
+            sum = sums[1];
+        }
+        else
+        {
+            sum = sums[0];
+        }
+
         char garbage, garbage2;
         play = 'a';
         while(!result)// && (play == 'h' || play == 's'))
         {
-            printf("Hit(h) or Stand(s): ");
+            printf("\tHit(h) or Stand(s): ");
             result = scanf("%c%c", &play, &garbage);
         }
-        printf("Play = %c", play);
+        printf("\n\tPlay = %c\n\n", play);
         result = 0;
         if(play == 'h')
         {
-            printf("player hits\n");
             hit(0);
+            printHit(0, pNums[pHandSize - 1], pSuits[pHandSize - 1]);
         }
         else if(play == 's')
         {
-            printf("player stands\n");
             stand(0);
+            printStand(0, sum);
         }
         else
         {
-            printf("invalid play, player stands by default\n");
             stand(0);
+            printStandByDefault(sum);
         }
     }
 }
@@ -173,8 +191,9 @@ int main(void)
     char startChar, garbage, again = 'y';
     int first = 1;
 
-    printf("Press Enter to Start...");
+    printf("\n\tPress Enter to Start...");
     result = scanf("%c", &startChar);
+    printf("\n");
 
     if(result)
     {
@@ -185,6 +204,7 @@ int main(void)
     {
         stop();
     }
+
     while(started && again == 'y')
     {
         if(!first)
@@ -200,12 +220,24 @@ int main(void)
             checkCards();
         }
         dCardsHidden = 0;
-        while(!pBusted && !dStanding)
+        if(pBusted == 2)
+        {
+            stand(1);
+            if(containsAce(1))
+            {
+                printStand(1, cardSumAce(1));
+            }
+            else
+            {
+                printStand(1, cardSum(1));
+            }
+        }
+        while(!dStanding)
         {
             printTable();
             while(!result)
             {
-                printf("Press Enter to See the Dealer's Next Move...");
+                printf("\tPress Enter to See the Dealer's Next Move...");
                 result = scanf("%c", &startChar);
             }
             result = 0;
@@ -213,30 +245,21 @@ int main(void)
             dealerTurn();
             checkCards();
         }
-        printf("End Table State: \n");
+        printf("\tEnd Table State: \n\n");
         printTable();
-        int win = getWinner();
-        if(win == 0)
-        {
-            printf("Player Wins\n");
-        }
-        else if(win == 1)
-        {
-            printf("Dealer Wins\n");
-        }
-        else if(win == 2)
-        {
-            printf("Push\n");
-        }
-        else
-        {
-            printf("Error in computing winner");
-        }
+        int winner = getWinner();
+        printWinner(winner);
+        addGameWin(winner);
         again = 'e';
-        while(again != 'y' && again != 'n')// && again != 's') /////////add stats
+        while(again != 'y' && again != 'n' && again != 's')
         {
-            printf("Play Again(y/n): "); // or Stats(s): ");
+            printf("\tPlay Again(y/n) or Stats(s): ");
             scanf("%c%c", &again, &garbage);
+        }
+        printf("\n");
+        if(again == 's')
+        {
+            again = printGameStats();
         }
     }
     return 0;
