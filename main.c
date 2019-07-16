@@ -22,12 +22,17 @@ void dealerTurn(void)
             cardSums[0] = cardSum(1);
         }
         // determines dealer play
-        if((cardSums[1] != 0 && cardSums[1] < 17))
+        if(cardSums[1] != 0 && cardSums[1] < 17)
         {
             printf("dealer hits\n");
             hit(1);
         }
-        else if(cardSums[1] == 0 && cardSums[0] < 17)
+        else if(cardSums[1] != 0 && cardSums[1] >= 17 && cardSums[1] <= 21)
+        {
+            printf("dealer stands\n");
+            stand(1);
+        }
+        else if(cardSums[0] < 17)
         {
             printf("dealer hits\n");
             hit(1);
@@ -120,21 +125,28 @@ void playerTurn(void)
 {
     if(!pStanding)
     {
-        char garbage;
-        while(!result)
+        char garbage, garbage2;
+        play = 'a';
+        while(!result)// && (play == 'h' || play == 's'))
         {
             printf("Hit(h) or Stand(s): ");
             result = scanf("%c%c", &play, &garbage);
         }
+        printf("Play = %c", play);
         result = 0;
         if(play == 'h')
         {
             printf("player hits\n");
             hit(0);
         }
-        else
+        else if(play == 's')
         {
             printf("player stands\n");
+            stand(0);
+        }
+        else
+        {
+            printf("invalid play, player stands by default\n");
             stand(0);
         }
     }
@@ -158,7 +170,8 @@ void stop(void)
 
 int main(void)
 {
-    char startChar;
+    char startChar, garbage, again = 'y';
+    int first = 1;
 
     printf("Press Enter to Start...");
     result = scanf("%c", &startChar);
@@ -172,9 +185,14 @@ int main(void)
     {
         stop();
     }
-
-    while(started)
+    while(started && again == 'y')
     {
+        if(!first)
+        {
+            start();
+        }
+        first = 0;
+
         while(!pStanding)
         {
             printTable();
@@ -185,8 +203,13 @@ int main(void)
         while(!pBusted && !dStanding)
         {
             printTable();
-            printf("Press Enter to See the Dealer's Next Move...");
-            scanf("%c", &startChar);
+            while(!result)
+            {
+                printf("Press Enter to See the Dealer's Next Move...");
+                result = scanf("%c", &startChar);
+            }
+            result = 0;
+            printf("\n");
             dealerTurn();
             checkCards();
         }
@@ -209,8 +232,12 @@ int main(void)
         {
             printf("Error in computing winner");
         }
-        
-        stop();
+        again = 'e';
+        while(again != 'y' && again != 'n')// && again != 's') /////////add stats
+        {
+            printf("Play Again(y/n): "); // or Stats(s): ");
+            scanf("%c%c", &again, &garbage);
+        }
     }
     return 0;
 }

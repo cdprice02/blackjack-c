@@ -316,6 +316,15 @@ void initCards(void)
         pSuits[i] = 'A';
         dSuits[i] = 'A';
     }
+    dStanding = 0;
+    pStanding = 0;
+    dBusted = 0;
+    pBusted = 0;
+    dBlackJack = 0;
+    pBlackJack = 0;
+    dHandSize = 0;
+    pHandSize = 0;
+    dCardsHidden = 1;
 }
 
 void printCardName(int i, int packNums[], char packSuits[], int hidden)
