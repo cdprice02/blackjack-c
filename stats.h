@@ -2,6 +2,7 @@
 #define _STATSH_
 
 #include "artist.h"
+#include "bank.h"
 
 int gameWins[1000] = {-1}, numWinsEach[3] = {0};
 float balanceChanges[1000] = {0};
@@ -9,6 +10,7 @@ int currentGame = 1;
 
 void removeGameWin(int index);
 
+// adds a win in numWinsEach and gameWins to a specific winner
 void addGameWin(int winner)
 {
     if(winner >= 0 && winner < 4)
@@ -23,6 +25,7 @@ void addGameWin(int winner)
     currentGame++;
 }
 
+// clears gameWins
 void clearGameWins(void)
 {
     for(int i = 0; i < currentGame; i++)
@@ -31,11 +34,13 @@ void clearGameWins(void)
     }
 }
 
-char printGameStats(void)
+// prints the stats with necessary parameters
+void printGameStats(void)
 {
-    return printStats(gameWins, numWinsEach, balanceChanges, currentGame);
+    printStats(gameWins, numWinsEach, balanceChanges, currentGame);
 }
 
+// removes a game win at index
 void removeGameWin(int index)
 {
     gameWins[index] = -1;

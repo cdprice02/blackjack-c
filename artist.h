@@ -57,6 +57,7 @@ void printBusted(int entity)
     printEnd(10);
 }
 
+// prints a card with valid formatting
 void printCard(int cardNum, char cardSuit)
 {
     char tempChar;
@@ -161,41 +162,38 @@ void printStandByDefault(int sum)
     printEnd(6);
 }
 
-char printStats(int gameWins[], int numWinsEach[3], float balanceChanges[], int currentGame)
+// prints out the stats page
+void printStats(int gameWins[], int numWinsEach[3], float balanceChanges[], int currentGame)
 {
     printBoxBar();
     printBoxCenter();
     printf("||\tGame Statistics:\t\t\t\t\t\t\t\t\t||\n");
     printBoxCenter();
+    // prints every games result
     for(int i = 1; i < currentGame; i++)
     {
-        printf("||\tGame %d: ", i);
+        printf("||\t   Game %d: ", i);
         if(gameWins[i] == 0)
         {
-            printf("Player Won\t\t\t\t\t\t\t\t\t||\n");
+            printf("\tPlayer Won\t\t\t\t\t\t\t\t||\n");
         }
         else if(gameWins[i] == 1)
         {
-            printf("Dealer Won\t\t\t\t\t\t\t\t\t||\n");
+            printf("\tDealer Won\t\t\t\t\t\t\t\t||\n");
         }
         else if(gameWins[i] == 2)
         {
-            printf("Push\t\t\t\t\t\t\t\t\t\t||\n");
+            printf("\tPush\t\t\t\t\t\t\t\t\t||\n");
         }
         else
         {
-            printf("Error\t\t\t\t\t\t\t\t\t\t||\n");
+            printf("\tError\t\t\t\t\t\t\t\t\t||\n");
         }
     }
     printBoxCenter();
-    printf("||\tTotals: Player = %d, Dealer = %d, Push = %d\t\t\t\t\t\t||\n", numWinsEach[0], numWinsEach[1], numWinsEach[2]);
+    printf("||\t   Totals: Player = %d, Dealer = %d, Push = %d\t\t\t\t\t\t||\n", numWinsEach[0], numWinsEach[1], numWinsEach[2]);
     printBoxCenter();
     printBoxBar();
-    printf("\n\tPlay Again(y/n): ");
-    char play, garbage;
-    scanf("%c%c", &play, &garbage);
-    printf("\n");
-    return play;
 }
 
 void printWinner(int win)

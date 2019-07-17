@@ -3,10 +3,12 @@
 #include <time.h>
 #include "stats.h"
 #include "cards.h"
+#include "bank.h"
 
 int started = 0, result = 0;
 char play = 'a';
 
+// initiates dealer's actions
 void dealerTurn(void)
 {
     if(!dStanding)
@@ -25,21 +27,25 @@ void dealerTurn(void)
         // determines dealer play
         if(dBlackJack == 0)
         {
+            // if cardSums[1] exists and is less than 17, hit
             if(cardSums[1] != 0 && cardSums[1] < 17)
             {
                 hit(1);
                 printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
             }
+            // if cardSums[1] exists and is between 17 and 21, stand
             else if(cardSums[1] != 0 && cardSums[1] >= 17 && cardSums[1] <= 21)
             {
                 stand(1);
                 printStand(1, cardSums[1]);
             }
+            // if cardSums[0] less than 17, hit
             else if(cardSums[0] < 17)
             {
                 hit(1);
                 printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
             }
+            // else stand
             else
             {
                 stand(1);
@@ -49,82 +55,7 @@ void dealerTurn(void)
     }
 }
 
-int getWinner(void)
-{
-    int winner = -1, pSum = 0, dSum = 0;
-    // gets player sums
-    int pSums[2] = {0};
-    if(containsAce(0))
-    {
-        pSums[0] = cardSum(0);
-        pSums[1] = cardSumAce(0);
-    }
-    else
-    {
-        pSums[0] = cardSum(0);
-    }
-    if(pBusted == 0 && pSums[1] != 0)
-    {
-        pSum = pSums[1];
-    }
-    else 
-    {
-        pSum = pSums[0];
-    }
-    // gets dealer sums
-    int dSums[2] = {0};
-    if(containsAce(1))
-    {
-        dSums[0] = cardSum(1);
-        dSums[1] = cardSumAce(1);
-    }
-    else
-    {
-        dSums[0] = cardSum(1);
-    }
-    if(dBusted == 0 && dSums[1] != 0)
-    {
-        dSum = dSums[1];
-    }
-    else
-    {
-        dSum = dSums[0];
-    }
-    // calculates winner
-    if(dBusted == 2 && pBusted != 2)
-    {
-        // p win
-        winner = 0;
-    }
-    else if(pBusted == 2 && dBusted != 2)
-    {
-        // d win
-        winner = 1;
-    }
-    else if(pBusted == 2 && dBusted == 2)
-    {
-        // push
-        winner = 2;
-    }
-    else if(pSum > dSum)
-    {
-        // p win
-        winner = 0;
-    }
-    else if(dSum > pSum)
-    {
-        // d win
-        winner = 1;
-    }
-    else
-    {
-        // push
-        winner = 2;
-    }
-
-    return winner;
-}
-
+// initiates the player's actions
 void playerTurn(void)
 {
     if(!pStanding)
@@ -145,6 +76,7 @@ void playerTurn(void)
         {
             sum = sums[0];
         }
+        // allows play if player not at 21
         if(pBlackJack == 0 && sum != 21)
         {
             char garbage;
@@ -166,12 +98,14 @@ void playerTurn(void)
                 stand(0);
                 printStand(0, sum);
             }
+            // stand by default if entered action invalid
             else
             {
                 stand(0);
                 printStandByDefault(sum);
             }
         }
+        // auto stands if player's sum is 21
         else if(sum == 21)
         {
             stand(0);
@@ -180,6 +114,7 @@ void playerTurn(void)
     }
 }
 
+// initializes the game
 void start(void)
 {
     started = 1;
@@ -191,6 +126,7 @@ void start(void)
     deal(1);
 }
 
+// stops the game loop
 void stop(void)
 {
     started = 0;
@@ -201,6 +137,7 @@ int main(void)
     char startChar, garbage, again = 'y';
     int first = 1;
 
+    // starts game on Enter
     printf("\n\tPress Enter to Start...");
     result = scanf("%c", &startChar);
     printf("\n");
@@ -215,14 +152,17 @@ int main(void)
         stop();
     }
 
+    // game loop
     while(started && again == 'y')
     {
+        // ensures shuffle after the first game
         if(!first)
         {
             start();
         }
         first = 0;
         checkCards();
+        // player loop
         while(!pStanding)
         {
             printTable();
@@ -230,6 +170,7 @@ int main(void)
             checkCards();
         }
         dCardsHidden = 0;
+        // dealer stand if player busted
         if(pBusted == 2)
         {
             stand(1);
@@ -242,9 +183,11 @@ int main(void)
                 printStand(1, cardSum(1));
             }
         }
+        // dealer loop
         while(!dStanding)
         {
             printTable();
+            // waits until player desires to see next dealer move
             while(!result)
             {
                 printf("\tPress Enter to See the Dealer's Next Move...");
@@ -255,12 +198,14 @@ int main(void)
             dealerTurn();
             checkCards();
         }
+        // prints the end state and gets winner
         printf("\tEnd Table State: \n\n");
         printTable();
         int winner = getWinner();
         printWinner(winner);
         addGameWin(winner);
         again = 'e';
+        // finds if player wants to play again or see the game stats
         while(again != 'y' && again != 'n' && again != 's')
         {
             printf("\tPlay Again(y/n) or Stats(s): ");
@@ -269,8 +214,17 @@ int main(void)
         printf("\n");
         if(again == 's')
         {
-            again = printGameStats();
+            printGameStats();
+            again = 'a';
+            while(again != 'y' && again != 'n')
+            {
+                printf("\n\tPlay Again(y/n): ");
+                scanf("%c%c", &again, &garbage);
+            }
+            printf("\n");
         }
     }
+    printGameStats();
+    printf("\n");
     return 0;
 }

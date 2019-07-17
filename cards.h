@@ -17,6 +17,7 @@ void shiftDeck(int numOver);
 void stand(int entity);
 void swapCards(int index1, int index2);
 
+// gets sum of hand for entity with A=1
 int cardSum(int entity)
 {
     int sum = 0;
@@ -51,6 +52,7 @@ int cardSum(int entity)
     return sum;
 }
 
+// gets sum of hand for entity with A=11
 int cardSumAce(int entity)
 {
     int sum = 0;
@@ -93,6 +95,7 @@ int cardSumAce(int entity)
     return sum;
 }
 
+// updates entity's blackjack variable
 void checkBlackJack(int entity)
 {
     int sums[2] = {0};
@@ -130,6 +133,7 @@ void checkBlackJack(int entity)
     }
 }
 
+// checks if the entity has busted
 void checkBust(int entity)
 {
     int sums[2] = {0};
@@ -178,6 +182,7 @@ void checkCards(void)
         checkBlackJack(1);
     }
     first = 0;
+    // prints busted or blackjack message once
     if(!pBustedPrinted && pBusted == 2)
     {
         printBusted(0);
@@ -204,6 +209,7 @@ void checkCards(void)
     }
 }
 
+// finds if an entity's hand contains an ace
 int containsAce(int entity)
 {
     int contains = 0;
@@ -230,6 +236,7 @@ int containsAce(int entity)
     return contains;
 }
 
+// cuts the deck at a desired index
 void cutCards(int topOfBotCutIndex)
 {
     topOfBotCutIndex %= 52;
@@ -237,16 +244,19 @@ void cutCards(int topOfBotCutIndex)
     char tempDeckSuits[52] = {'a'};
 
     int counter = 0;
+    // puts top pack on bottom
     for(int i = topOfBotCutIndex; i < 52; i++, counter++)
     {
         tempDeckNums[i] = deckNums[counter];
         tempDeckSuits[i] = deckSuits[counter];
     }
+    // puts bottom pack on top
     for(int i = 0; i < topOfBotCutIndex; i++, counter++)
     {
         tempDeckNums[i] = deckNums[counter];
         tempDeckSuits[i] = deckSuits[counter];
     }
+    // sets main deck to temp deck
     for(int i = 0; i < 52; i++)
     {
         deckNums[i] = tempDeckNums[i];
@@ -254,6 +264,7 @@ void cutCards(int topOfBotCutIndex)
     }
 }
 
+// deals an entity a card and updates deck
 void deal(int entity)
 {
     if(entity == 0)
@@ -275,6 +286,84 @@ void deal(int entity)
     shiftDeck(1);
 }
 
+// gets the winner of the game and returns 0(player), 1(dealer), or 2(push)
+int getWinner(void)
+{
+    int winner = -1, pSum = 0, dSum = 0;
+    // gets player sums
+    int pSums[2] = {0};
+    if(containsAce(0))
+    {
+        pSums[0] = cardSum(0);
+        pSums[1] = cardSumAce(0);
+    }
+    else
+    {
+        pSums[0] = cardSum(0);
+    }
+    if(pBusted == 0 && pSums[1] != 0)
+    {
+        pSum = pSums[1];
+    }
+    else 
+    {
+        pSum = pSums[0];
+    }
+    // gets dealer sums
+    int dSums[2] = {0};
+    if(containsAce(1))
+    {
+        dSums[0] = cardSum(1);
+        dSums[1] = cardSumAce(1);
+    }
+    else
+    {
+        dSums[0] = cardSum(1);
+    }
+    if(dBusted == 0 && dSums[1] != 0)
+    {
+        dSum = dSums[1];
+    }
+    else
+    {
+        dSum = dSums[0];
+    }
+    // calculates winner
+    if(dBusted == 2 && pBusted != 2)
+    {
+        // p win
+        winner = 0;
+    }
+    else if(pBusted == 2 && dBusted != 2)
+    {
+        // d win
+        winner = 1;
+    }
+    else if(pBusted == 2 && dBusted == 2)
+    {
+        // push
+        winner = 2;
+    }
+    else if(pSum > dSum)
+    {
+        // p win
+        winner = 0;
+    }
+    else if(dSum > pSum)
+    {
+        // d win
+        winner = 1;
+    }
+    else
+    {
+        // push
+        winner = 2;
+    }
+
+    return winner;
+}
+
+// hits an entity
 void hit(int entity)
 {
     if(entity == 0)
@@ -288,10 +377,12 @@ void hit(int entity)
     
 }
 
+// initializes the deck
 void initCards(void)
 {
     srand(time(0));
     int numCounter = 1, suitCounter = 0;
+    // populates deckSuits and deckNums with card values
     for(int i = 0; i < 52; i++)
     {
         if(numCounter > 13)
@@ -330,6 +421,7 @@ void initCards(void)
         pSuits[i] = 'A';
         dSuits[i] = 'A';
     }
+    // resets player and dealer variables
     dStanding = 0;
     pStanding = 0;
     dBusted = 0;
@@ -346,6 +438,7 @@ void initCards(void)
     first = 1;
 }
 
+// prints a card from a specified pack either hidden or unhidden
 void printCardName(int i, int packNums[], char packSuits[], int hidden)
 {
     if(hidden)
@@ -358,6 +451,7 @@ void printCardName(int i, int packNums[], char packSuits[], int hidden)
     }
 }
 
+// prints the card sum of an entity either hidden or unhidden
 void printCardSum(int entity, int hidden)
 {
     if(entity == 0)
@@ -444,6 +538,7 @@ void printCardSum(int entity, int hidden)
     
 }
 
+// prints the full deck in rows of 8 cards
 void printDeck(void)
 {
     for(int i = 1; i <= 52; i++)
@@ -466,6 +561,7 @@ void printDeck(void)
     }
 }
 
+// prints out the hand of an entity with sum
 void printHand(int entity)
 {
     int endLine = 0;
@@ -543,14 +639,17 @@ void printTable(void)
     printf("\n");
 }
 
+// riffle shuffles the deck
 void riffleShuffleCards(void)
 {
+    // swaps cards every other
     for(int i = 0; i < 52; i+=2)
     {
         swapCards(i, i+1);
     }
 }
 
+// shifts the deck up by a specified number
 void shiftDeck(int numOver)
 {
     for(int i = 0; i < numOver; i++)
@@ -562,6 +661,7 @@ void shiftDeck(int numOver)
     }
 }
 
+// shuffles the deck a specified number of times
 void shuffleCards(int numShuffles)
 {
     for(int i = 0; i < numShuffles; i++)
@@ -574,6 +674,7 @@ void shuffleCards(int numShuffles)
     }
 }
 
+// stands an entity
 void stand(int entity)
 {
     if(entity == 0)
@@ -587,8 +688,10 @@ void stand(int entity)
     
 }
 
+// swaps cards in deck at index1 and index2
 void swapCards(int index1, int index2)
 {
+    // ensures index2 is after index1
     if(index2 > index1)
     {
         int temp = index1;
@@ -604,7 +707,6 @@ void swapCards(int index1, int index2)
     deckNums[index2] = tempNum;
     deckSuits[index2] = tempSuit;
 }
-
 
 
 #endif
