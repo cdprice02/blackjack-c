@@ -161,31 +161,34 @@ void printStandByDefault(int sum)
     printEnd(6);
 }
 
-char printStats(int gameWins[], float balanceChanges[], int currentGame)
+char printStats(int gameWins[], int numWinsEach[3], float balanceChanges[], int currentGame)
 {
     printBoxBar();
     printBoxCenter();
-    for(int i = 0; i < currentGame; i++)
+    printf("||\tGame Statistics:\t\t\t\t\t\t\t\t\t||\n");
+    printBoxCenter();
+    for(int i = 1; i < currentGame; i++)
     {
-        printf("||\tGame %d: ", currentGame);
-        if(gameWins[currentGame] == 0)
+        printf("||\tGame %d: ", i);
+        if(gameWins[i] == 0)
         {
-            printf("Player Won");
+            printf("Player Won\t\t\t\t\t\t\t\t\t||\n");
         }
-        else if(gameWins[currentGame] == 1)
+        else if(gameWins[i] == 1)
         {
-            printf("Dealer Won");
+            printf("Dealer Won\t\t\t\t\t\t\t\t\t||\n");
         }
-        else if(gameWins[currentGame] == 2)
+        else if(gameWins[i] == 2)
         {
-            printf("Push");
+            printf("Push\t\t\t\t\t\t\t\t\t\t||\n");
         }
         else
         {
-            printf("Error");
+            printf("Error\t\t\t\t\t\t\t\t\t\t||\n");
         }
-        printf("\t\t\t\t||");
     }
+    printBoxCenter();
+    printf("||\tTotals: Player = %d, Dealer = %d, Push = %d\t\t\t\t\t\t||\n", numWinsEach[0], numWinsEach[1], numWinsEach[2]);
     printBoxCenter();
     printBoxBar();
     printf("\n\tPlay Again(y/n): ");
