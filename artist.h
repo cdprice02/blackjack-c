@@ -184,7 +184,7 @@ char printStats(int gameWins[], float balanceChanges[], int currentGame)
         {
             printf("Error");
         }
-        printf("\t\t\t\t\t\t||");
+        printf("\t\t\t\t||");
     }
     printBoxCenter();
     printBoxBar();
@@ -201,17 +201,17 @@ void printWinner(int win)
     if(win == 0)
     {
         printf("Player Wins");
-        printEnd(11);
+        printEnd(10);
     }
     else if(win == 1)
     {
         printf("Dealer Wins");
-        printEnd(11);
+        printEnd(10);
     }
     else if(win == 2)
     {
         printf("Push");
-        printEnd(12);
+        printEnd(11);
     }
     else
     {

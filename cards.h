@@ -6,6 +6,7 @@
 #include "artist.h"
 
 int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0, pBusted = 0, dBusted = 0, pBlackJack = 0, dBlackJack = 0, dCardsHidden = 1;
+int first = 1;
 int pBustedPrinted = 0, dBustedPrinted = 0, pBlackJackPrinted = 0, dBlackJackPrinted = 0;
 int deckNums[52] = {0}, pNums[8], dNums[8], pSums[2] = {0}, dSums[2] = {0};
 char deckSuits[52] = {'a'}, pSuits[8], dSuits[8];
@@ -171,15 +172,19 @@ void checkCards(void)
 {
     checkBust(0);
     checkBust(1);
-    checkBlackJack(0);
-    checkBlackJack(1);
+    if(first)
+    {
+        checkBlackJack(0);
+        checkBlackJack(1);
+    }
+    first = 0;
     if(!pBustedPrinted && pBusted == 2)
     {
         printBusted(0);
         pBustedPrinted = 1;
         stand(0);
     }
-    else if(!pBlackJackPrinted && (pBlackJack == 1 || pBlackJack == 2))
+    else if(!pBlackJackPrinted && pBlackJack > 0)
     {
         printBlackJack(0);
         pBlackJackPrinted = 1;
@@ -191,7 +196,7 @@ void checkCards(void)
         dBustedPrinted = 1;
         stand(1);
     }
-    else if(!dBlackJackPrinted && (dBlackJack == 1 || dBlackJack == 2))
+    else if(!dBlackJackPrinted && dBlackJack > 0)
     {
         printBlackJack(1);
         dBlackJackPrinted = 1;
@@ -338,6 +343,7 @@ void initCards(void)
     pBlackJackPrinted = 0;
     dBustedPrinted = 0;
     dBlackJackPrinted = 0;
+    first = 1;
 }
 
 void printCardName(int i, int packNums[], char packSuits[], int hidden)
@@ -362,7 +368,7 @@ void printCardSum(int entity, int hidden)
             {
                 printf("Sum:     BUSTED");
             }
-            else if(cardSum(0) == 21 || cardSumAce(0) == 21)
+            else if(pBlackJack > 0)
             {
                 printf("Sum:  BLACKJACK");
             }
@@ -381,7 +387,7 @@ void printCardSum(int entity, int hidden)
             {
                 printf("Sum:     BUSTED");
             }
-            else if(cardSum(0) == 21)
+            else if(pBlackJack == 1)
             {
                 printf("Sum:  BLACKJACK");
             }
@@ -405,7 +411,7 @@ void printCardSum(int entity, int hidden)
                 {
                     printf("Sum:     BUSTED");
                 }
-                else if(cardSum(1) == 21 || cardSumAce(1) == 21)
+                else if(dBlackJack > 0)
                 {
                     printf("Sum:  BLACKJACK");
                 }
@@ -424,7 +430,7 @@ void printCardSum(int entity, int hidden)
                 {
                     printf("Sum:     BUSTED");
                 }
-                else if(cardSum(1) == 21)
+                else if(dBlackJack == 1)
                 {
                     printf("Sum:  BLACKJACK");
                 }

@@ -23,25 +23,28 @@ void dealerTurn(void)
             cardSums[0] = cardSum(1);
         }
         // determines dealer play
-        if(cardSums[1] != 0 && cardSums[1] < 17)
+        if(dBlackJack == 0)
         {
-            hit(1);
-            printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
-        }
-        else if(cardSums[1] != 0 && cardSums[1] >= 17 && cardSums[1] <= 21)
-        {
-            stand(1);
-            printStand(1, cardSums[1]);
-        }
-        else if(cardSums[0] < 17)
-        {
-            hit(1);
-            printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
-        }
-        else
-        {
-            stand(1);
-            printStand(1, cardSums[0]);
+            if(cardSums[1] != 0 && cardSums[1] < 17)
+            {
+                hit(1);
+                printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
+            }
+            else if(cardSums[1] != 0 && cardSums[1] >= 17 && cardSums[1] <= 21)
+            {
+                stand(1);
+                printStand(1, cardSums[1]);
+            }
+            else if(cardSums[0] < 17)
+            {
+                hit(1);
+                printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
+            }
+            else
+            {
+                stand(1);
+                printStand(1, cardSums[0]);
+            }
         }
     }
 }
@@ -51,7 +54,7 @@ int getWinner(void)
     int winner = -1, pSum = 0, dSum = 0;
     // gets player sums
     int pSums[2] = {0};
-    if(containsAce(1))
+    if(containsAce(0))
     {
         pSums[0] = cardSum(0);
         pSums[1] = cardSumAce(0);
@@ -60,11 +63,11 @@ int getWinner(void)
     {
         pSums[0] = cardSum(0);
     }
-    if(!pBusted && pSums[1] != 0)
+    if(pBusted == 0 && pSums[1] != 0)
     {
         pSum = pSums[1];
     }
-    else
+    else 
     {
         pSum = pSums[0];
     }
@@ -142,30 +145,37 @@ void playerTurn(void)
         {
             sum = sums[0];
         }
-
-        char garbage, garbage2;
-        play = 'a';
-        while(!result)// && (play == 'h' || play == 's'))
+        if(pBlackJack == 0 && sum != 21)
         {
-            printf("\tHit(h) or Stand(s): ");
-            result = scanf("%c%c", &play, &garbage);
+            char garbage;
+            play = 'a';
+            while(!result)// && (play == 'h' || play == 's'))
+            {
+                printf("\tHit(h) or Stand(s): ");
+                result = scanf("%c%c", &play, &garbage);
+            }
+            printf("\n\tPlay = %c\n\n", play);
+            result = 0;
+            if(play == 'h')
+            {
+                hit(0);
+                printHit(0, pNums[pHandSize - 1], pSuits[pHandSize - 1]);
+            }
+            else if(play == 's')
+            {
+                stand(0);
+                printStand(0, sum);
+            }
+            else
+            {
+                stand(0);
+                printStandByDefault(sum);
+            }
         }
-        printf("\n\tPlay = %c\n\n", play);
-        result = 0;
-        if(play == 'h')
-        {
-            hit(0);
-            printHit(0, pNums[pHandSize - 1], pSuits[pHandSize - 1]);
-        }
-        else if(play == 's')
+        else if(sum == 21)
         {
             stand(0);
             printStand(0, sum);
-        }
-        else
-        {
-            stand(0);
-            printStandByDefault(sum);
         }
     }
 }
@@ -212,7 +222,7 @@ int main(void)
             start();
         }
         first = 0;
-
+        checkCards();
         while(!pStanding)
         {
             printTable();
