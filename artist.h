@@ -163,7 +163,7 @@ void printStandByDefault(int sum)
 }
 
 // prints out the stats page
-void printStats(int gameWins[], int numWinsEach[3], float balanceChanges[], int currentGame)
+void printStats(int gameWins[], int numWinsEach[3], int balanceChanges[], int currentGame, int startingBal, int currentBal)
 {
     printBoxBar();
     printBoxCenter();
@@ -175,15 +175,15 @@ void printStats(int gameWins[], int numWinsEach[3], float balanceChanges[], int 
         printf("||\t   Game %d: ", i);
         if(gameWins[i] == 0)
         {
-            printf("\tPlayer Won\t\t\t\t\t\t\t\t||\n");
+            printf("\tPlayer Won\t\t\t\t\t\tNet: +$%4d\t||\n", abs(balanceChanges[i]));
         }
         else if(gameWins[i] == 1)
         {
-            printf("\tDealer Won\t\t\t\t\t\t\t\t||\n");
+            printf("\tDealer Won\t\t\t\t\t\tNet: -$%4d\t||\n", abs(balanceChanges[i]));
         }
         else if(gameWins[i] == 2)
         {
-            printf("\tPush\t\t\t\t\t\t\t\t\t||\n");
+            printf("\tPush\t\t\t\t\t\t\tNet: +$%4d\t||\n", abs(balanceChanges[i]));
         }
         else
         {
@@ -191,7 +191,21 @@ void printStats(int gameWins[], int numWinsEach[3], float balanceChanges[], int 
         }
     }
     printBoxCenter();
-    printf("||\t   Totals: Player = %d, Dealer = %d, Push = %d\t\t\t\t\t\t||\n", numWinsEach[0], numWinsEach[1], numWinsEach[2]);
+    printf("||\t   Totals: Player = %d, Dealer = %d, Push = %d\t\t\t\t", numWinsEach[0], numWinsEach[1], numWinsEach[2]);
+    if(currentBal - startingBal > 0)
+    {
+        printf("Net: +$%4d\t||\n", abs(currentBal - startingBal));
+    }
+    else if(currentBal - startingBal < 0)
+    {
+        printf("Net: -$%4d\t||\n", abs(currentBal - startingBal));
+    }
+    else
+    {
+        printf("Net: +$   0\t||\n");
+    }
+    printBoxCenter();
+    printf("||\t   Starting Balance: $%4d\t\tCurrent Balance: $%4d\t\t\t\t||\n", startingBal, currentBal);
     printBoxCenter();
     printBoxBar();
 }

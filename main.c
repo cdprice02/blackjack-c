@@ -8,6 +8,20 @@
 int started = 0, result = 0;
 char play = 'a';
 
+// checks if the game is able to be played again
+int checkPlayAgain(void)
+{
+    if(checkBalancePlayAgain())
+    {
+        return 1;
+    }
+    else
+    {
+        printf("\tYou are unable to play again, your balance is not full enough\n\n");
+        return 0;
+    }
+}
+
 // initiates dealer's actions
 void dealerTurn(void)
 {
@@ -161,6 +175,11 @@ int main(void)
             start();
         }
         first = 0;
+
+        // betting system to be implemented here
+        promptBet();
+        
+        
         checkCards();
         // player loop
         while(!pStanding)
@@ -204,7 +223,16 @@ int main(void)
         int winner = getWinner();
         printWinner(winner);
         addGameWin(winner);
-        again = 'e';
+        updateBalance(winner);
+        if(!checkPlayAgain())
+        {
+            again = 'n';
+        }
+        else
+        {
+            again = 'e';
+        }
+
         // finds if player wants to play again or see the game stats
         while(again != 'y' && again != 'n' && again != 's')
         {

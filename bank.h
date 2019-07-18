@@ -1,11 +1,12 @@
 #ifndef _BANKH_
 #define _BANKH_
 
-float pBalance = 10, denominationValue = 0.5;
+const int denominationValue = 1;
+int startingBal = 10, pBalance = 10, bet = 0;
 
-int canDecreaseBalance(float amount)
+int canDecreaseBalance(int amount)
 {
-    if(pBalance - amount > 0 && amount > 0 && specialMod(amount, denominationValue) == 0)
+    if(pBalance - amount >= 0 && amount > 0 && amount % denominationValue == 0)
     {
         return 1;
     }
@@ -15,23 +16,70 @@ int canDecreaseBalance(float amount)
     }
 }
 
-void decreaseBalance(float amount)
+int checkBalancePlayAgain(void)
+{
+    if(pBalance >= denominationValue)
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+void decreaseBalance(int amount)
 {
     pBalance -= amount;
 }
 
-void increaseBalance(float amount)
+void increaseBalance(int amount)
 {
     pBalance += amount;
 }
 
-int specialMod(float value1, float value2)
+void printBalance(void)
 {
-    while(value1 > value2)
+    printf("\tYour current balance: $%d\n", pBalance);
+}
+
+void promptBet(void)
+{
+    int amount = -1;
+    float temp = -1;
+    char garbage;
+    while(!canDecreaseBalance(amount))
     {
-        value1 -= value2;
+        printBalance();
+        printf("\tHow much would you like to bet(denominations of $%d): $ ", denominationValue);
+        scanf("%f%c", &temp, &garbage);
+        amount = (int)temp;
     }
-    return value1;
+    bet = amount;
+    printf("\tYour bet: %d\n\n", bet);
+}
+
+void updateBalance(int winner)
+{
+    printf("\t");
+    if(winner == 0)
+    {
+        increaseBalance(bet);
+        printf("You won $%d\n", bet);
+        printBalance();
+    }
+    else if(winner == 1)
+    {
+        decreaseBalance(bet);
+        printf("You lost $%d\n", bet);
+        printBalance();
+    }
+    else
+    {
+        printf("You didn't win or lose %d\n", bet);
+        printBalance();
+    }
+    printf("\n");
 }
 
 
