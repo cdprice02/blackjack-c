@@ -4,6 +4,7 @@
 const int denominationValue = 1;
 int startingBal = 10, pBalance = 10, bet = 0;
 
+// checks if able to decrease balance by an amount
 int canDecreaseBalance(int amount)
 {
     if(pBalance - amount >= 0 && amount > 0 && amount % denominationValue == 0)
@@ -16,6 +17,7 @@ int canDecreaseBalance(int amount)
     }
 }
 
+// checks if player can play again with current balance
 int checkBalancePlayAgain(void)
 {
     if(pBalance >= denominationValue)
@@ -43,6 +45,7 @@ void printBalance(void)
     printf("\tYour current balance: $%d\n", pBalance);
 }
 
+// prompts and analyzes bet
 void promptBet(void)
 {
     int amount = -1;
@@ -59,6 +62,7 @@ void promptBet(void)
     printf("\tYour bet: %d\n\n", bet);
 }
 
+// changes balance based on the winner of the round
 void updateBalance(int winner)
 {
     printf("\t");
