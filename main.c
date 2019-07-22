@@ -1,11 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "stats.h"
-#include "cards.h"
 #include "bank.h"
+#include "cards.h"
+#include "stats.h"
 
-int started = 0, result = 0;
+#define TRUE 1;
+#define FALSE 0;
+
+int started = FALSE;
+int result = 0;
 char play = 'a';
 
 // checks if the game is able to be played again
@@ -13,19 +17,19 @@ int checkPlayAgain(void)
 {
     if(checkBalancePlayAgain())
     {
-        return 1;
+        return TRUE;
     }
     else
     {
         printf("\tYou are unable to play again, your balance is not full enough\n\n");
-        return 0;
+        return FALSE;
     }
 }
 
 // initiates dealer's actions
 void dealerTurn(void)
 {
-    if(!dStanding)
+    if(!dealer.standing)
     {
         // gets dealer sums
         int cardSums[2] = {0};
@@ -39,13 +43,13 @@ void dealerTurn(void)
             cardSums[0] = cardSum(1);
         }
         // determines dealer play
-        if(dBlackJack == 0)
+        if(!dealer.blackJack)
         {
             // if cardSums[1] exists and is less than 17, hit
             if(cardSums[1] != 0 && cardSums[1] < 17)
             {
                 hit(1);
-                printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
+                printHit(1, dealer.nums[dealer.handSize - 1], dealer.suits[dealer.handSize - 1]);
             }
             // if cardSums[1] exists and is between 17 and 21, stand
             else if(cardSums[1] != 0 && cardSums[1] >= 17 && cardSums[1] <= 21)
@@ -57,7 +61,7 @@ void dealerTurn(void)
             else if(cardSums[0] < 17)
             {
                 hit(1);
-                printHit(1, dNums[dHandSize - 1], dSuits[dHandSize - 1]);
+                printHit(1, dealer.nums[dealer.handSize - 1], dealer.suits[dealer.handSize - 1]);
             }
             // else stand
             else
@@ -72,7 +76,7 @@ void dealerTurn(void)
 // initiates the player's actions
 void playerTurn(void)
 {
-    if(!pStanding)
+    if(!player.standing)
     {
         // gets best sum
         int sums[2] = {0};
@@ -91,7 +95,7 @@ void playerTurn(void)
             sum = sums[0];
         }
         // allows play if player not at 21
-        if(pBlackJack == 0 && sum != 21)
+        if(!player.blackJack && sum != 21)
         {
             char garbage;
             play = 'a';
@@ -105,7 +109,7 @@ void playerTurn(void)
             if(play == 'h')
             {
                 hit(0);
-                printHit(0, pNums[pHandSize - 1], pSuits[pHandSize - 1]);
+                printHit(0, player.nums[player.handSize - 1], player.suits[player.handSize - 1]);
             }
             else if(play == 's')
             {
@@ -131,7 +135,8 @@ void playerTurn(void)
 // initializes the game
 void start(void)
 {
-    started = 1;
+    printf("%d\n", !2);
+    started = TRUE;
     initCards();
     shuffleCards(10000);
     deal(0);
@@ -143,13 +148,13 @@ void start(void)
 // stops the game loop
 void stop(void)
 {
-    started = 0;
+    started = FALSE;
 }
 
 int main(void)
 {
     char startChar, garbage, again = 'y';
-    int first = 1;
+    int first = TRUE;
 
     // starts game on Enter
     printf("\n\tPress Enter to Start...");
@@ -174,7 +179,7 @@ int main(void)
         {
             start();
         }
-        first = 0;
+        first = FALSE;
 
         // betting system to be implemented here
         promptBet();
@@ -182,15 +187,15 @@ int main(void)
         
         checkCards();
         // player loop
-        while(!pStanding)
+        while(!player.standing)
         {
             printTable();
             playerTurn();
             checkCards();
         }
-        dCardsHidden = 0;
+        dealer.cardsHidden = FALSE;
         // dealer stand if player busted
-        if(pBusted == 2)
+        if(player.busted == 2)
         {
             stand(1);
             if(containsAce(1))
@@ -203,7 +208,7 @@ int main(void)
             }
         }
         // dealer loop
-        while(!dStanding)
+        while(!dealer.standing)
         {
             printTable();
             // waits until player desires to see next dealer move

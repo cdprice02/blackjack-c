@@ -5,14 +5,48 @@
 #include <time.h>
 #include "artist.h"
 
-int pHandSize = 0, dHandSize = 0, pStanding = 0, dStanding = 0, pBusted = 0, dBusted = 0, pBlackJack = 0, dBlackJack = 0, dCardsHidden = 1;
+typedef struct player
+{
+    int handSize;
+    int standing;
+    int busted;
+    int blackJack;
+    int bustedPrinted;
+    int blackJackPrinted;
+    int nums[8];
+    int sums[2];
+    char suits[8];
+}playerType;
+
+typedef struct dealer
+{
+    int handSize;
+    int standing;
+    int busted;
+    int blackJack;
+    int bustedPrinted;
+    int blackJackPrinted;
+    int cardsHidden;
+    int nums[8];
+    int sums[2];
+    char suits[8];
+}dealerType;
+
+typedef struct deck
+{
+    int nums[52];
+    char suits[52];
+}deckType;
+
+playerType player;
+dealerType dealer;
+deckType deck;
 int first = 1;
-int pBustedPrinted = 0, dBustedPrinted = 0, pBlackJackPrinted = 0, dBlackJackPrinted = 0;
-int deckNums[52] = {0}, pNums[8], dNums[8], pSums[2] = {0}, dSums[2] = {0};
-char deckSuits[52] = {'a'}, pSuits[8], dSuits[8];
 
 int containsAce(int entity);
 void hit(int entity);
+void initDealer(void);
+void initPlayer(void);
 void shiftDeck(int numOver);
 void stand(int entity);
 void swapCards(int index1, int index2);
@@ -23,29 +57,29 @@ int cardSum(int entity)
     int sum = 0;
     if(entity == 0)
     {
-        for(int i = 0; i < pHandSize; i++)
+        for(int i = 0; i < player.handSize; i++)
         {
-            if(pNums[i] >= 10)
+            if(player.nums[i] >= 10)
             {
                 sum += 10;
             }
             else
             {
-                sum += pNums[i];
+                sum += player.nums[i];
             }
         }
     }
     else
     {
-        for(int i = 0; i < dHandSize; i++)
+        for(int i = 0; i < dealer.handSize; i++)
         {
-            if(dNums[i] >= 10)
+            if(dealer.nums[i] >= 10)
             {
                 sum += 10;
             }
             else
             {
-                sum += dNums[i];
+                sum += dealer.nums[i];
             }
         }
     }
@@ -58,37 +92,37 @@ int cardSumAce(int entity)
     int sum = 0;
     if(entity == 0)
     {
-        for(int i = 0; i < pHandSize; i++)
+        for(int i = 0; i < player.handSize; i++)
         {
-            if(pNums[i] == 1)
+            if(player.nums[i] == 1)
             {
                 sum += 11;    
             }
-            else if(pNums[i] >= 10)
+            else if(player.nums[i] >= 10)
             {
                 sum += 10;
             }
             else
             {
-                sum += pNums[i];
+                sum += player.nums[i];
             }
         }
     }
     else
     {
-        for(int i = 0; i < dHandSize; i++)
+        for(int i = 0; i < dealer.handSize; i++)
         {
-            if(dNums[i] == 1)
+            if(dealer.nums[i] == 1)
             {
                 sum += 11;
             }
-            else if(dNums[i] >= 10)
+            else if(dealer.nums[i] >= 10)
             {
                 sum += 10;
             }
             else
             {
-                sum += dNums[i];
+                sum += dealer.nums[i];
             }
         }
     }
@@ -108,11 +142,11 @@ void checkBlackJack(int entity)
         sums[0] = cardSum(0);
         if(sums[0] == 21)
         {
-            pBlackJack = 2;
+            player.blackJack = 2;
         }
         else if(sums[1] == 21)
         {
-            pBlackJack = 1;
+            player.blackJack = 1;
         }
     }
     else
@@ -124,11 +158,11 @@ void checkBlackJack(int entity)
         sums[0] = cardSum(1);
         if(sums[0] == 21)
         {
-            dBlackJack = 2;
+            dealer.blackJack = 2;
         }
         else if(sums[1] == 21)
         {
-            dBlackJack = 1;
+            dealer.blackJack = 1;
         }
     }
 }
@@ -146,11 +180,11 @@ void checkBust(int entity)
         sums[0] = cardSum(0);
         if(sums[0] > 21)
         {
-            pBusted = 2;
+            player.busted = 2;
         }
         else if(sums[1] != 0 && sums[1] > 21)
         {
-            pBusted = 1;
+            player.busted = 1;
         }
     }
     else
@@ -162,11 +196,11 @@ void checkBust(int entity)
         sums[0] = cardSum(1);
         if(sums[0] > 21)
         {
-            dBusted = 2;
+            dealer.busted = 2;
         }
         else if(sums[1] != 0 && sums[1] > 21)
         {
-            dBusted = 1;
+            dealer.busted = 1;
         }
     }
 }
@@ -183,28 +217,28 @@ void checkCards(void)
     }
     first = 0;
     // prints busted or blackjack message once
-    if(!pBustedPrinted && pBusted == 2)
+    if(!player.bustedPrinted && player.busted == 2)
     {
         printBusted(0);
-        pBustedPrinted = 1;
+        player.bustedPrinted = 1;
         stand(0);
     }
-    else if(!pBlackJackPrinted && pBlackJack > 0)
+    else if(!player.blackJackPrinted && player.blackJack > 0)
     {
         printBlackJack(0);
-        pBlackJackPrinted = 1;
+        player.blackJackPrinted = 1;
         stand(0);
     }
-    if(!dBustedPrinted && dBusted == 2)
+    if(!dealer.bustedPrinted && dealer.busted == 2)
     {
         printBusted(1);
-        dBustedPrinted = 1;
+        dealer.bustedPrinted = 1;
         stand(1);
     }
-    else if(!dBlackJackPrinted && dBlackJack > 0)
+    else if(!dealer.blackJackPrinted && dealer.blackJack > 0)
     {
         printBlackJack(1);
-        dBlackJackPrinted = 1;
+        dealer.blackJackPrinted = 1;
         stand(1);
     }
 }
@@ -215,9 +249,9 @@ int containsAce(int entity)
     int contains = 0;
     if(entity == 0)
     {
-        for(int i = 0; i < pHandSize; i++)
+        for(int i = 0; i < player.handSize; i++)
         {
-            if(pNums[i] == 1)
+            if(player.nums[i] == 1)
             {
                 contains = 1;
             }
@@ -225,9 +259,9 @@ int containsAce(int entity)
     }
     else
     {
-        for(int i = 0; i < dHandSize; i++)
+        for(int i = 0; i < dealer.handSize; i++)
         {
-            if(dNums[i] == 1)
+            if(dealer.nums[i] == 1)
             {
                 contains = 1;
             }
@@ -247,20 +281,20 @@ void cutCards(int topOfBotCutIndex)
     // puts top pack on bottom
     for(int i = topOfBotCutIndex; i < 52; i++, counter++)
     {
-        tempDeckNums[i] = deckNums[counter];
-        tempDeckSuits[i] = deckSuits[counter];
+        tempDeckNums[i] = deck.nums[counter];
+        tempDeckSuits[i] = deck.suits[counter];
     }
     // puts bottom pack on top
     for(int i = 0; i < topOfBotCutIndex; i++, counter++)
     {
-        tempDeckNums[i] = deckNums[counter];
-        tempDeckSuits[i] = deckSuits[counter];
+        tempDeckNums[i] = deck.nums[counter];
+        tempDeckSuits[i] = deck.suits[counter];
     }
     // sets main deck to temp deck
     for(int i = 0; i < 52; i++)
     {
-        deckNums[i] = tempDeckNums[i];
-        deckSuits[i] = tempDeckSuits[i];
+        deck.nums[i] = tempDeckNums[i];
+        deck.suits[i] = tempDeckSuits[i];
     }
 }
 
@@ -269,19 +303,19 @@ void deal(int entity)
 {
     if(entity == 0)
     {
-        pNums[pHandSize] = deckNums[0];
-        deckNums[0] = 0;
-        pSuits[pHandSize] = deckSuits[0];
-        deckSuits[0] = 'A';
-        pHandSize++;
+        player.nums[player.handSize] = deck.nums[0];
+        deck.nums[0] = 0;
+        player.suits[player.handSize] = deck.suits[0];
+        deck.suits[0] = 'A';
+        player.handSize++;
     }
     else
     {
-        dNums[dHandSize] = deckNums[0];
-        deckNums[0] = 0;
-        dSuits[dHandSize] = deckSuits[0];
-        deckSuits[0] = 'A';
-        dHandSize++;
+        dealer.nums[dealer.handSize] = deck.nums[0];
+        deck.nums[0] = 0;
+        dealer.suits[dealer.handSize] = deck.suits[0];
+        deck.suits[0] = 'A';
+        dealer.handSize++;
     }
     shiftDeck(1);
 }
@@ -301,7 +335,7 @@ int getWinner(void)
     {
         pSums[0] = cardSum(0);
     }
-    if(pBusted == 0 && pSums[1] != 0)
+    if(player.busted == 0 && pSums[1] != 0)
     {
         pSum = pSums[1];
     }
@@ -320,7 +354,7 @@ int getWinner(void)
     {
         dSums[0] = cardSum(1);
     }
-    if(dBusted == 0 && dSums[1] != 0)
+    if(dealer.busted == 0 && dSums[1] != 0)
     {
         dSum = dSums[1];
     }
@@ -329,17 +363,17 @@ int getWinner(void)
         dSum = dSums[0];
     }
     // calculates winner
-    if(dBusted == 2 && pBusted != 2)
+    if(dealer.busted == 2 && player.busted != 2)
     {
         // p win
         winner = 0;
     }
-    else if(pBusted == 2 && dBusted != 2)
+    else if(player.busted == 2 && dealer.busted != 2)
     {
         // d win
         winner = 1;
     }
-    else if(pBusted == 2 && dBusted == 2)
+    else if(player.busted == 2 && dealer.busted == 2)
     {
         // push
         winner = 2;
@@ -374,12 +408,16 @@ void hit(int entity)
     {
         deal(1);
     }
-    
 }
 
 // initializes the deck
 void initCards(void)
 {
+    for(int i = 0; i < 52; i++)
+    {
+        deck.nums[i] = 0;
+        deck.suits[i] = 'a';
+    }
     srand(time(0));
     int numCounter = 1, suitCounter = 0;
     // populates deckSuits and deckNums with card values
@@ -392,50 +430,74 @@ void initCards(void)
         }
         if(suitCounter == 0)
         {
-            deckSuits[i] = 'H';
+            deck.suits[i] = 'H';
         }
         else if(suitCounter == 1)
         {
-            deckSuits[i] = 'D';
+            deck.suits[i] = 'D';
         }
         else if(suitCounter == 2)
         {
-            deckSuits[i] = 'C';
+            deck.suits[i] = 'C';
         }
         else if(suitCounter == 3)
         {
-            deckSuits[i] = 'S';
+            deck.suits[i] = 'S';
         }
         else
         {
-            deckSuits[i] = 'A';
+            deck.suits[i] = 'A';
         }
-        deckNums[i] = numCounter;
+        deck.nums[i] = numCounter;
         numCounter++;
     }
     //reset player and dealer hands
     for(int i = 0; i < 10; i++)
     {
-        pNums[i] = 0;
-        dNums[i] = 0;
-        pSuits[i] = 'A';
-        dSuits[i] = 'A';
+        player.nums[i] = 0;
+        dealer.nums[i] = 0;
+        player.suits[i] = 'A';
+        dealer.suits[i] = 'A';
     }
     // resets player and dealer variables
-    dStanding = 0;
-    pStanding = 0;
-    dBusted = 0;
-    pBusted = 0;
-    dBlackJack = 0;
-    pBlackJack = 0;
-    dHandSize = 0;
-    pHandSize = 0;
-    dCardsHidden = 1;
-    pBustedPrinted = 0;
-    pBlackJackPrinted = 0;
-    dBustedPrinted = 0;
-    dBlackJackPrinted = 0;
+    initDealer();
+    initPlayer();
     first = 1;
+}
+
+void initDealer(void)
+{
+    dealer.handSize = 0;
+    dealer.standing = 0;
+    dealer.busted = 0;
+    dealer.blackJack = 0;
+    dealer.bustedPrinted = 0;
+    dealer.blackJackPrinted = 0;
+    dealer.cardsHidden = 1;
+    for(int i = 0; i < 8; i++)
+    {
+        dealer.nums[i] = 0;
+        dealer.suits[i] = 'a';
+    }
+    dealer.sums[0] = 0;
+    dealer.sums[1] = 0;
+}
+
+void initPlayer(void)
+{
+    player.handSize = 0;
+    player.standing = 0;
+    player.busted = 0;
+    player.blackJack = 0;
+    player.bustedPrinted = 0;
+    player.blackJackPrinted = 0;
+    for(int i = 0; i < 8; i++)
+    {
+        player.nums[i] = 0;
+        player.suits[i] = 'a';
+    }
+    player.sums[0] = 0;
+    player.sums[1] = 0;
 }
 
 // prints a card from a specified pack either hidden or unhidden
@@ -462,7 +524,7 @@ void printCardSum(int entity, int hidden)
             {
                 printf("Sum:     BUSTED");
             }
-            else if(pBlackJack > 0)
+            else if(player.blackJack > 0)
             {
                 printf("Sum:  BLACKJACK");
             }
@@ -481,7 +543,7 @@ void printCardSum(int entity, int hidden)
             {
                 printf("Sum:     BUSTED");
             }
-            else if(pBlackJack == 1)
+            else if(player.blackJack == 1)
             {
                 printf("Sum:  BLACKJACK");
             }
@@ -505,7 +567,7 @@ void printCardSum(int entity, int hidden)
                 {
                     printf("Sum:     BUSTED");
                 }
-                else if(dBlackJack > 0)
+                else if(dealer.blackJack > 0)
                 {
                     printf("Sum:  BLACKJACK");
                 }
@@ -524,7 +586,7 @@ void printCardSum(int entity, int hidden)
                 {
                     printf("Sum:     BUSTED");
                 }
-                else if(dBlackJack == 1)
+                else if(dealer.blackJack == 1)
                 {
                     printf("Sum:  BLACKJACK");
                 }
@@ -545,17 +607,17 @@ void printDeck(void)
     {
         if(i == 52)
         {
-            printCardName(i - 1, deckNums, deckSuits, 0);
+            printCardName(i - 1, deck.nums, deck.suits, 0);
             printf("\n");
         }
         else if(i % 8 == 0)
         {
-            printCardName(i - 1, deckNums, deckSuits, 0);
+            printCardName(i - 1, deck.nums, deck.suits, 0);
             printf(",\n");
         }
         else
         {
-            printCardName(i - 1, deckNums, deckSuits, 0);
+            printCardName(i - 1, deck.nums, deck.suits, 0);
             printf(", ");
         }
     }
@@ -572,8 +634,8 @@ void printHand(int entity)
         {
             if(!endLine)
             {
-                printCardName(i, pNums, pSuits, 0);
-                if(pNums[i + 1] == 0) 
+                printCardName(i, player.nums, player.suits, 0);
+                if(player.nums[i + 1] == 0) 
                 {
                     endLine = 1;
                 }
@@ -594,15 +656,15 @@ void printHand(int entity)
         {
             if(!endLine)
             {
-                if(i != 0 && dCardsHidden)
+                if(i != 0 && dealer.cardsHidden)
                 {
-                    printCardName(i, dNums, dSuits, 1);
+                    printCardName(i, dealer.nums, dealer.suits, 1);
                 }
                 else
                 {
-                    printCardName(i, dNums, dSuits, 0);   
+                    printCardName(i, dealer.nums, dealer.suits, 0);   
                 }
-                if(dNums[i + 1] == 0) 
+                if(dealer.nums[i + 1] == 0) 
                 {
                     endLine = 1;
                 }
@@ -613,7 +675,7 @@ void printHand(int entity)
             }
         }
         printf("\t");
-        if(dCardsHidden)
+        if(dealer.cardsHidden)
         {
             printCardSum(1, 1);
         }
@@ -679,11 +741,11 @@ void stand(int entity)
 {
     if(entity == 0)
     {
-        pStanding = 1;
+        player.standing = 1;
     }
     else
     {
-        dStanding = 1;
+        dealer.standing = 1;
     }
     
 }
@@ -700,12 +762,12 @@ void swapCards(int index1, int index2)
     }
     index1 %= 52;
     index2 %= 52;
-    int tempNum = deckNums[index1];
-    char tempSuit = deckSuits[index1];
-    deckNums[index1] = deckNums[index2];
-    deckSuits[index1] = deckSuits[index2];
-    deckNums[index2] = tempNum;
-    deckSuits[index2] = tempSuit;
+    int tempNum = deck.nums[index1];
+    char tempSuit = deck.suits[index1];
+    deck.nums[index1] = deck.nums[index2];
+    deck.suits[index1] = deck.suits[index2];
+    deck.nums[index2] = tempNum;
+    deck.suits[index2] = tempSuit;
 }
 
 
