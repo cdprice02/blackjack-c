@@ -135,7 +135,6 @@ void playerTurn(void)
 // initializes the game
 void start(void)
 {
-    printf("%d\n", !2);
     started = TRUE;
     initCards();
     shuffleCards(10000);
@@ -172,7 +171,7 @@ int main(void)
     }
 
     // game loop
-    while(started && again == 'y')
+    while(started && (again == 'y' || again == 'Y'))
     {
         // ensures shuffle after the first game
         if(!first)
@@ -239,17 +238,17 @@ int main(void)
         }
 
         // finds if player wants to play again or see the game stats
-        while(again != 'y' && again != 'n' && again != 's')
+        while(again != 'y' && again != 'n' && again != 's' && again != 'Y' && again != 'N' && again != 'S')
         {
             printf("\tPlay Again(y/n) or Stats(s): ");
             scanf("%c%c", &again, &garbage);
         }
         printf("\n");
-        if(again == 's')
+        if(again == 's' || again == 'S')
         {
             printGameStats();
             again = 'a';
-            while(again != 'y' && again != 'n')
+            while(again != 'y' && again != 'n' && again != 'Y' && again != 'N')
             {
                 printf("\n\tPlay Again(y/n): ");
                 scanf("%c%c", &again, &garbage);

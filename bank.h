@@ -1,6 +1,9 @@
 #ifndef _BANKH_
 #define _BANKH_
 
+#define TRUE 1;
+#define FALSE 0;
+
 const int denominationValue = 1;
 int startingBal = 10, pBalance = 10, bet = 0;
 
@@ -9,11 +12,11 @@ int canDecreaseBalance(int amount)
 {
     if(pBalance - amount >= 0 && amount > 0 && amount % denominationValue == 0)
     {
-        return 1;
+        return TRUE;
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 
@@ -22,11 +25,11 @@ int checkBalancePlayAgain(void)
 {
     if(pBalance >= denominationValue)
     {
-        return 1;
+        return TRUE;
     }
     else
     {
-        return 0;
+        return FALSE;
     }
 }
 
@@ -69,18 +72,18 @@ void updateBalance(int winner)
     if(winner == 0)
     {
         increaseBalance(bet);
-        printf("You won $%d\n", bet);
+        printf("You won $%4d\n", bet);
         printBalance();
     }
     else if(winner == 1)
     {
         decreaseBalance(bet);
-        printf("You lost $%d\n", bet);
+        printf("You lost $%4d\n", bet);
         printBalance();
     }
     else
     {
-        printf("You didn't win or lose %d\n", bet);
+        printf("You didn't win or lose $%4d\n", bet);
         printBalance();
     }
     printf("\n");
