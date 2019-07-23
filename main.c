@@ -33,14 +33,14 @@ void dealerTurn(void)
     {
         // gets dealer sums
         int cardSums[2] = {0};
-        if(containsAce(1))
+        if(containsAce("dealer"))
         {
-            cardSums[0] = cardSum(1);
-            cardSums[1] = cardSumAce(1);
+            cardSums[0] = cardSum("dealer");
+            cardSums[1] = cardSumAce("dealer");
         }
         else
         {
-            cardSums[0] = cardSum(1);
+            cardSums[0] = cardSum("dealer");
         }
         // determines dealer play
         if(!dealer.blackJack)
@@ -48,26 +48,26 @@ void dealerTurn(void)
             // if cardSums[1] exists and is less than 17, hit
             if(cardSums[1] != 0 && cardSums[1] < 17)
             {
-                hit(1);
-                printHit(1, dealer.nums[dealer.handSize - 1], dealer.suits[dealer.handSize - 1]);
+                hit("dealer");
+                printHit("dealer", dealer.nums[dealer.handSize - 1], dealer.suits[dealer.handSize - 1]);
             }
             // if cardSums[1] exists and is between 17 and 21, stand
             else if(cardSums[1] != 0 && cardSums[1] >= 17 && cardSums[1] <= 21)
             {
-                stand(1);
-                printStand(1, cardSums[1]);
+                stand("dealer");
+                printStand("dealer", cardSums[1]);
             }
             // if cardSums[0] less than 17, hit
             else if(cardSums[0] < 17)
             {
-                hit(1);
-                printHit(1, dealer.nums[dealer.handSize - 1], dealer.suits[dealer.handSize - 1]);
+                hit("dealer");
+                printHit("dealer", dealer.nums[dealer.handSize - 1], dealer.suits[dealer.handSize - 1]);
             }
             // else stand
             else
             {
-                stand(1);
-                printStand(1, cardSums[0]);
+                stand("dealer");
+                printStand("dealer", cardSums[0]);
             }
         }
     }
@@ -80,12 +80,12 @@ void playerTurn(void)
     {
         // gets best sum
         int sums[2] = {0};
-        int sum;
-        if(containsAce(0))
+        int sum = 0;
+        if(containsAce("player"))
         {
-            sums[1] = cardSumAce(0);
+            sums[1] = cardSumAce("player");
         }
-        sums[0] = cardSum(0);
+        sums[0] = cardSum("player");
         if(sums[0] < sums[1] && sums[1] <= 21)
         {
             sum = sums[1];
@@ -108,26 +108,26 @@ void playerTurn(void)
             result = 0;
             if(play == 'h')
             {
-                hit(0);
-                printHit(0, player.nums[player.handSize - 1], player.suits[player.handSize - 1]);
+                hit("player");
+                printHit("player", player.nums[player.handSize - 1], player.suits[player.handSize - 1]);
             }
             else if(play == 's')
             {
-                stand(0);
-                printStand(0, sum);
+                stand("player");
+                printStand("player", sum);
             }
             // stand by default if entered action invalid
             else
             {
-                stand(0);
+                stand("player");
                 printStandByDefault(sum);
             }
         }
         // auto stands if player's sum is 21
         else if(sum == 21)
         {
-            stand(0);
-            printStand(0, sum);
+            stand("player");
+            printStand("player", sum);
         }
     }
 }
@@ -138,10 +138,10 @@ void start(void)
     started = TRUE;
     initCards();
     shuffleCards(10000);
-    deal(0);
-    deal(1);
-    deal(0);
-    deal(1);
+    deal("player");
+    deal("dealer");
+    deal("player");
+    deal("dealer");
 }
 
 // stops the game loop
@@ -196,14 +196,14 @@ int main(void)
         // dealer stand if player busted
         if(player.busted == 2)
         {
-            stand(1);
-            if(containsAce(1))
+            stand("dealer");
+            if(containsAce("dealer"))
             {
-                printStand(1, cardSumAce(1));
+                printStand("dealer", cardSumAce("dealer"));
             }
             else
             {
-                printStand(1, cardSum(1));
+                printStand("dealer", cardSum("dealer"));
             }
         }
         // dealer loop

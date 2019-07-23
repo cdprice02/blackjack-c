@@ -19,10 +19,10 @@ void printBeginning(int numTabs)
     }
 }
 
-void printBlackJack(int entity)
+void printBlackJack(char entity[])
 {
     printBeginning(1);
-    if(entity == 0)
+    if(entity == "player")
     {
         printf("Player BlackJack");
     }
@@ -43,10 +43,10 @@ void printBoxCenter(void)
     printf("||\t\t\t\t\t\t\t\t\t\t\t\t||\n");
 }
 
-void printBusted(int entity)
+void printBusted(char entity[])
 {
     printBeginning(1);
-    if(entity == 0)
+    if(entity == "player")
     {
         printf("Player Busted");
     }
@@ -125,10 +125,10 @@ void printEnd(int numTabs)
     printf("\n");
 }
 
-void printHit(int entity, int cardNum, char cardSuit)
+void printHit(char entity[], int cardNum, char cardSuit)
 {
     printBeginning(1);
-    if(entity == 0)
+    if(entity == "player")
     {
         printf("Player Hits and gets a ");
         printCard(cardNum, cardSuit);
@@ -141,10 +141,10 @@ void printHit(int entity, int cardNum, char cardSuit)
     printEnd(8);
 }
 
-void printStand(int entity, int sum)
+void printStand(char entity[], int sum)
 {
     printBeginning(1);
-    if(entity == 0)
+    if(entity == "player")
     {
         printf("Player Stands at %d", sum);
     }
