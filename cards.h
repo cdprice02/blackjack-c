@@ -665,7 +665,7 @@ void printHand(char entity[])
                 }
                 else
                 {
-                    printCardName(i, dealer.nums, dealer.suits, dealer.cardsHidden);   
+                    printCardName(i, dealer.nums, dealer.suits, 0);   
                 }
                 if(dealer.nums[i + 1] == 0) 
                 {
