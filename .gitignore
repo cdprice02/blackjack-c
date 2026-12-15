@@ -1,0 +1,12 @@
+# build output
+*.o
+*.out
+a.out
+blackjack
+blackjackV2
+
+# editor state
+.history/
+.vscode/
+.DS_Store
+._*
